@@ -62,8 +62,13 @@
   home.sessionVariables = {
     SHELL = "/bin/fish";
     EDITOR = "vim";
+    PNPM_HOME = "$HOME/.local/share/pnpm-home";
 
   };
+
+  home.sessionPath = [
+    "$HOME/.local/share/pnpm-home/bin"
+  ];
 
   # ---------- WALLUST -----------------
 
@@ -179,8 +184,8 @@
        fish_add_path /home/sebasp/.local/bin/
        fish_add_path /nix/var/nix/profiles/default/bin
        fish_add_path $HOME/.nix-profile/bin
-      fish_add_path $HOME/.nix-profile/bin
-      fish_add_path $HOME/.npm-global/bin
+       fish_add_path $PNPM_HOME/bin
+       fish_add_path $HOME/.npm-global/bin
 
        # Aliases
        alias pbpaste "xclip -selection clipboard -o"

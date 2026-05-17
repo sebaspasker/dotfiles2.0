@@ -3,7 +3,6 @@
 /* Reset: limpia estilos raros de GTK */
 * {
   border: none;
-  border-radius: 0;
   box-shadow: none;
   background-image: none;
   transition: none;
@@ -18,36 +17,109 @@
 }
 
 window#waybar {
-  background: alpha(@bg, 0.55);
+  background: alpha(@bg, 0.72);
   color: @fg;
 
   /* CLAVE: evita mínimos globales */
   min-height: 0;
 }
 
+tooltip {
+  background: alpha(@bg, 0.96);
+  border: 1px solid alpha(@accent, 0.35);
+  border-radius: 10px;
+}
+
+tooltip label {
+  color: @fg;
+  padding: 4px 6px;
+}
+
 /* “Pills” compactas */
 #clock,
+#custom-media-prev,
+#custom-media-control,
+#custom-media-next,
+#custom-media-info,
+#group-media,
+#custom-hyprlayout,
+#custom-vpn,
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher,
+#temperature,
 #cpu,
 #memory,
+#custom-gpu,
+#custom-vram,
+#backlight,
 #network,
 #pulseaudio,
 #battery,
 #tray,
 #custom-chargerate,
 #workspaces {
-  background: alpha(@panel, 0.60);
+  background: alpha(@panel, 0.78);
   color: @fg;
+  border: 1px solid alpha(@accent, 0.12);
 
   /* Antes tenías margin/padding enormes -> aquí se arregla el warning */
-  margin: 2px 0;
-  padding: 2px 8px;
+  margin: 3px 0;
+  padding: 2px 9px;
 
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 /* Workspaces */
 #workspaces {
-  padding: 2px 4px;
+  padding: 2px 5px;
+}
+
+#custom-hyprlayout {
+  color: alpha(@fg, 0.96);
+  background: linear-gradient(135deg, alpha(@panel, 0.92), alpha(@accent, 0.16));
+  border-color: alpha(@accent, 0.34);
+  font-weight: 700;
+  letter-spacing: 0;
+  font-size: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#custom-hyprlayout:hover {
+  background: linear-gradient(135deg, alpha(@panel, 0.98), alpha(@accent, 0.24));
+  border-color: alpha(@accent, 0.46);
+}
+
+#custom-hyprlayout.master {
+  color: #d9f3ff;
+  border-color: alpha(@accent, 0.42);
+}
+
+#custom-hyprlayout.dwindle {
+  color: #dce7ff;
+  border-color: alpha(#7aa2f7, 0.46);
+}
+
+#custom-hyprlayout.scrolling {
+  color: #d8f9e7;
+  border-color: alpha(#7fd1a3, 0.42);
+}
+
+#custom-hyprlayout.monocle {
+  color: #f6e6c7;
+  border-color: alpha(#d7a95b, 0.46);
+}
+
+#custom-hyprlayout.custom {
+  color: alpha(@fg, 0.90);
+  border-color: alpha(@fg_dim, 0.28);
+}
+
+#custom-hyprlayout.unknown {
+  color: alpha(@fg_dim, 0.72);
+  border-color: alpha(@fg_dim, 0.18);
+  background: alpha(@panel, 0.72);
 }
 
 #workspaces button {
@@ -56,22 +128,22 @@ window#waybar {
   box-shadow: none;
   border-image: none;
 
-  color: @fg_dim;
-  padding: 1px 6px;
+  color: alpha(@fg_dim, 0.78);
+  padding: 1px 7px;
   margin: 0 2px;
-  border-radius: 7px;
+  border-radius: 8px;
 
   min-height: 0;
 }
 
 #workspaces button:hover {
-  background: alpha(@accent, 0.25);
+  background: alpha(@accent, 0.20);
   color: @fg;
 }
 
 /* Activo */
 #workspaces button.active {
-  background: alpha(@accent, 0.40);
+  background: alpha(@accent, 0.34);
   color: @fg;
 }
 
@@ -83,11 +155,188 @@ window#waybar {
 
 /* TRAY: suele ser el que fuerza el mínimo */
 #tray {
-  padding: 2px 6px;
+  padding: 2px 7px;
 }
 
 #tray * {
   min-height: 0;
   padding: 0;
   margin: 0;
+}
+
+#window {
+  color: alpha(@fg, 0.88);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+#clock {
+  font-weight: 700;
+  border-color: alpha(@accent, 0.24);
+}
+
+#group-media {
+  background: transparent;
+  border: none;
+  margin: 3px 0;
+  padding: 0;
+}
+
+#group-media > box {
+  background: alpha(@panel, 0.90);
+  border: 1px solid alpha(@accent, 0.18);
+  border-radius: 10px;
+  padding: 0;
+}
+
+#custom-media-prev,
+#custom-media-control,
+#custom-media-next,
+#custom-media-info {
+  background: transparent;
+  border: none;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#custom-media-prev,
+#custom-media-next {
+  color: alpha(@fg, 0.84);
+}
+
+#custom-media-prev,
+#custom-media-control,
+#custom-media-next,
+#custom-media-info {
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+#custom-media-prev {
+  border-radius: 0;
+  padding-left: 10px;
+  padding-right: 7px;
+}
+
+#custom-media-control {
+  border-radius: 0;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+#custom-media-next {
+  border-radius: 0;
+  padding-left: 7px;
+  padding-right: 8px;
+}
+
+#custom-media-info {
+  border-radius: 0;
+  padding-left: 10px;
+  padding-right: 12px;
+  min-width: 72px;
+}
+
+#custom-media-prev:hover,
+#custom-media-control:hover,
+#custom-media-next:hover,
+#custom-media-info:hover {
+  background: alpha(@accent, 0.12);
+}
+
+#custom-media-control.playing {
+  color: @fg;
+  background: alpha(@accent, 0.20);
+}
+
+#custom-media-control.paused {
+  color: alpha(@fg_dim, 0.82);
+}
+
+#custom-media-info.playing {
+  color: #1ed760;
+}
+
+#custom-media-info.fallback {
+  color: alpha(@fg, 0.92);
+}
+
+#custom-vpn {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#custom-vpn.connected {
+  color: @fg;
+  background: alpha(@accent, 0.22);
+  border-color: alpha(@accent, 0.30);
+}
+
+#custom-vpn.disconnected {
+  color: alpha(@fg_dim, 0.70);
+}
+
+#temperature.critical,
+#battery.critical,
+#custom-chargerate {
+  color: #f6d7d7;
+}
+
+#temperature.critical,
+#battery.critical {
+  background: alpha(@urgent, 0.35);
+  border-color: alpha(@urgent, 0.45);
+}
+
+#battery.warning {
+  background: alpha(@accent, 0.18);
+}
+
+#network.disconnected,
+#pulseaudio.muted {
+  color: alpha(@fg_dim, 0.7);
+}
+
+#backlight,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram,
+#network,
+#pulseaudio,
+#battery,
+#custom-chargerate,
+#custom-vpn,
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher,
+#tray {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#custom-media-prev.hidden,
+#custom-media-control.hidden,
+#custom-media-next.hidden,
+#custom-media-info.hidden,
+#custom-gpu.hidden,
+#custom-vram.hidden {
+  background: transparent;
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  min-width: 0;
 }
