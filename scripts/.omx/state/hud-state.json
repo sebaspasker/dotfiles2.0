@@ -1,6 +1,0 @@
-{
-  "last_turn_at": "2026-05-17T16:17:26.061Z",
-  "turn_count": 35,
-  "last_progress_at": "2026-05-17T16:17:26.061Z",
-  "last_agent_output": "Arreglé `pnpm -g` sin sacar `pnpm` de Nix. El cambio persistente quedó en [home.nix](/home/sebasp/Do"
-}
