@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"# Test stop-branch: simulate a stale PID file (dead process)\\necho \\\"99999999\\\" > /tmp/wf-recorder.pid\\necho \\\"/tmp/test_grabacion.mkv\\\" > /tmp/wf-recorder.outfile\\n\\nbash /home/sebasp/.co...",
+  "error": "Exit code 2\nexit: 0\nls: no se puede acceder a '/tmp/wf-recorder.pid': No existe el fichero o el directorio\nls: no se puede acceder a '/tmp/wf-recorder.outfile': No existe el fichero o el directorio",
+  "timestamp": "2026-05-17T15:54:31.432Z",
+  "retry_count": 1
+}

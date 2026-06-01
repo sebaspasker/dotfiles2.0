@@ -750,13 +750,106 @@ liked_tracks_json() {
   return 1
 }
 
+liked_tracks_source_file() {
+  local api_cache_file
+
+  api_cache_file="$(cache_file_for "user-liked-tracks")"
+  if [ -f "$api_cache_file" ]; then
+    printf '%s\n' "$api_cache_file"
+    return 0
+  fi
+
+  [ -f "$SPOTIFY_SAVED_TRACKS_CACHE_FILE" ] || return 1
+  printf '%s\n' "$SPOTIFY_SAVED_TRACKS_CACHE_FILE"
+}
+
+liked_tracks_listing_cache_file() {
+  local source_file="$1"
+  local order="$2"
+  local source_stamp
+
+  source_stamp="$(stat -c '%y:%s' "$source_file")"
+  cache_file_for "liked-list:v1:$order:$source_file:$source_stamp"
+}
+
+build_liked_tracks_listing_cache() {
+  local source_file="$1"
+  local asc_cache_file desc_cache_file tmp_asc_file tmp_desc_file line_count index
+  local -a asc_lines=()
+
+  asc_cache_file="$(liked_tracks_listing_cache_file "$source_file" asc)"
+  desc_cache_file="$(liked_tracks_listing_cache_file "$source_file" desc)"
+
+  if [ -f "$asc_cache_file" ] && [ -f "$desc_cache_file" ]; then
+    return 0
+  fi
+
+  tmp_asc_file="$(mktemp)"
+  tmp_desc_file="$(mktemp)"
+
+  jq -r '
+    def entries:
+      if type == "array" then .
+      elif has("items") then .items
+      elif has("tracks") and (.tracks | type) == "array" then .tracks
+      elif has("tracks") and (.tracks.items? != null) then .tracks.items
+      elif type == "object" then [to_entries[] | .value]
+      else []
+      end;
+
+    [
+      entries[]
+      | {
+          added_at: (.added_at // .liked_at // .saved_at // ""),
+          track: (.track // .)
+        }
+      | select(.track.id? != null)
+    ]
+    | sort_by(.added_at)
+    | .[]
+    | [
+        (.track.id // ""),
+        (.added_at[0:10] // ""),
+        (.track.name // "?"),
+        ((.track.artists // []) | map(.name // .) | join(", ")),
+        (.track.album.name // .track.album // "?"),
+        (
+          ((.added_at[0:10] // "---- -- --") | tostring)
+          + " | "
+          + (.track.name // "?")
+          + " - "
+          + (((.track.artists // []) | map(.name // .) | join(", ")) // "?")
+          + " | "
+          + (.track.album.name // .track.album // "?")
+        )
+      ]
+    | @tsv
+  ' "$source_file" >"$tmp_asc_file" || {
+    rm -f "$tmp_asc_file" "$tmp_desc_file"
+    return 1
+  }
+
+  mapfile -t asc_lines <"$tmp_asc_file"
+  line_count="${#asc_lines[@]}"
+  for ((index = line_count - 1; index >= 0; index--)); do
+    printf '%s\n' "${asc_lines[$index]}"
+  done >"$tmp_desc_file"
+
+  mv "$tmp_asc_file" "$asc_cache_file"
+  mv "$tmp_desc_file" "$desc_cache_file"
+}
+
 user_playlists_json() {
+  if fetch_all_pages "https://api.spotify.com/v1/me/playlists?limit=50" "user-playlists" "$LIBRARY_CACHE_TTL"; then
+    return 0
+  fi
+
   if [ -f "$SPOTIFY_PLAYLISTS_CACHE_FILE" ]; then
     cat "$SPOTIFY_PLAYLISTS_CACHE_FILE"
     return 0
   fi
 
-  fetch_all_pages "https://api.spotify.com/v1/me/playlists?limit=50" "user-playlists" "$LIBRARY_CACHE_TTL"
+  return 1
 }
 
 playlist_json() {
@@ -881,54 +974,28 @@ EOF
 
 list_liked_tracks() {
   local order="${1:-asc}"
-  local jq_order
-
-  if [ "$order" = "desc" ]; then
-    jq_order='reverse'
-  else
-    jq_order='.'
+  local source_file output_cache_file
+  if [ "$order" != "desc" ]; then
+    order="asc"
   fi
 
-  liked_tracks_json |
-    jq -r "
-      def entries:
-        if type == \"array\" then .
-        elif has(\"items\") then .items
-        elif has(\"tracks\") and (.tracks | type) == \"array\" then .tracks
-        elif has(\"tracks\") and (.tracks.items? != null) then .tracks.items
-        elif type == \"object\" then [to_entries[] | .value]
-        else []
-        end;
+  liked_tracks_json >/dev/null 2>&1 || {
+    print_error_row "liked" "No se pudieron cargar tus canciones ahora mismo"
+    return 0
+  }
 
-      [
-        entries[]
-        | {
-            added_at: (.added_at // .liked_at // .saved_at // \"\"),
-            track: (.track // .)
-          }
-        | select(.track.id? != null)
-      ]
-      | sort_by(.added_at)
-      | $jq_order
-      | .[]
-      | [
-          (.track.id // \"\"),
-          (.added_at[0:10] // \"\"),
-          (.track.name // \"?\"),
-          ((.track.artists // []) | map(.name // .) | join(\", \")),
-          (.track.album.name // .track.album // \"?\"),
-          (
-            ((.added_at[0:10] // \"---- -- --\") | tostring)
-            + \" | \"
-            + (.track.name // \"?\")
-            + \" - \"
-            + (((.track.artists // []) | map(.name // .) | join(\", \")) // \"?\")
-            + \" | \"
-            + (.track.album.name // .track.album // \"?\")
-          )
-        ]
-        | @tsv
-    " || print_error_row "liked" "No se pudieron cargar tus canciones ahora mismo"
+  source_file="$(liked_tracks_source_file)" || {
+    print_error_row "liked" "No se pudieron cargar tus canciones ahora mismo"
+    return 0
+  }
+
+  build_liked_tracks_listing_cache "$source_file" || {
+    print_error_row "liked" "No se pudieron cargar tus canciones ahora mismo"
+    return 0
+  }
+
+  output_cache_file="$(liked_tracks_listing_cache_file "$source_file" "$order")"
+  cat "$output_cache_file"
 }
 
 list_user_playlists() {
@@ -1136,6 +1203,7 @@ run_playback_action() {
     }
     ;;
   like)
+    clear_playback_cache
     track_id="$(current_track_id)"
     if [ -z "$track_id" ]; then
       echo "No hay una cancion actual para guardar en Me gusta." >&2

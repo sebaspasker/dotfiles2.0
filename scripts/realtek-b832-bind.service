@@ -1,0 +1,10 @@
+[Unit]
+Description=Bind Realtek 0bda:b832 USB Wi-Fi adapter to rtw88_8822bu
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/realtek-b832-bind.sh
+
+[Install]
+WantedBy=multi-user.target
