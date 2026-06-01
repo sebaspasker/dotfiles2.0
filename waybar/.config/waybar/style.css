@@ -47,6 +47,7 @@ tooltip label {
 #custom-spotify-launcher,
 #custom-pacman-launcher,
 #custom-bluetooth-launcher,
+#custom-ai-launcher,
 #temperature,
 #cpu,
 #memory,
@@ -319,6 +320,7 @@ tooltip label {
 #custom-spotify-launcher,
 #custom-pacman-launcher,
 #custom-bluetooth-launcher,
+#custom-ai-launcher,
 #tray {
   padding-left: 8px;
   padding-right: 8px;

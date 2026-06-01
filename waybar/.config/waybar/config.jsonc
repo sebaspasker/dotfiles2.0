@@ -10,6 +10,7 @@
       "eDP-1"
     ],
     "modules-left": [
+      "custom/ai-launcher",
       "custom/hyprlayout",
       "hyprland/workspaces",
       "hyprland/window",
@@ -44,6 +45,13 @@
       "format": "{}",
       "max-length": 52,
       "separate-outputs": true
+    },
+    "custom/ai-launcher": {
+      "exec": "printf '{\"text\":\"󱜙\",\"tooltip\":\"Abrir fuzzel AI\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "fuzzel_ai",
+      "tooltip": true
     },
     "custom/hyprlayout": {
       "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
@@ -214,6 +222,7 @@
       "HDMI-A-1"
     ],
     "modules-left": [
+      "custom/ai-launcher",
       "custom/hyprlayout",
       "hyprland/workspaces",
       "hyprland/window",
@@ -248,6 +257,13 @@
       "format": "{}",
       "max-length": 52,
       "separate-outputs": true
+    },
+    "custom/ai-launcher": {
+      "exec": "printf '{\"text\":\"󱜙\",\"tooltip\":\"Abrir fuzzel AI\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "fuzzel_ai",
+      "tooltip": true
     },
     "custom/hyprlayout": {
       "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
@@ -419,6 +435,7 @@
       "DVI-I-2"
     ],
     "modules-left": [
+      "custom/ai-launcher",
       "custom/hyprlayout",
       "hyprland/workspaces",
       "group/media"
@@ -439,6 +456,13 @@
       "format": "{id}",
       "sort-by-number": true,
       "on-click": "activate"
+    },
+    "custom/ai-launcher": {
+      "exec": "printf '{\"text\":\"󱜙\",\"tooltip\":\"Abrir fuzzel AI\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "fuzzel_ai",
+      "tooltip": true
     },
     "custom/hyprlayout": {
       "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
