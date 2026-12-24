@@ -32,7 +32,8 @@ done
 chmod +x "$HOME/.config/hypr/ws-local.sh" \
          "$HOME/.config/hypr/layout-cycle.sh" \
          "$HOME/.config/hypr/float-center.sh" \
-         "$HOME/.config/hypr/focus-cycle.sh" 2>/dev/null || true
+         "$HOME/.config/hypr/focus-cycle.sh" \
+         "$HOME/.config/hypr/fix-amd-outputs.sh" 2>/dev/null || true
 
 # ── Waybar ────────────────────────────────────────────────────────────────────
 step "Waybar"
@@ -40,6 +41,9 @@ mkdir -p "$HOME/.config/waybar/scripts"
 lnk "$REPO/waybar/.config/waybar/config.jsonc" "$HOME/.config/waybar/config.jsonc"
 lnk "$REPO/waybar/.config/waybar/style.css"    "$HOME/.config/waybar/style.css"
 lnk "$REPO/waybar/.config/waybar/colors.css"   "$HOME/.config/waybar/colors.css"
+lnk "$REPO/waybar/.config/waybar/themes"       "$HOME/.config/waybar/themes"
+# theme.css = estado de ejecución (lo cambia wallscreen-theme); por defecto Azul Noche.
+[ -e "$HOME/.config/waybar/theme.css" ] || ln -s themes/azul_noche.css "$HOME/.config/waybar/theme.css"
 for f in "$REPO"/waybar/.config/waybar/scripts/*; do
     [ -f "$f" ] || continue
     chmod +x "$f"
@@ -53,6 +57,10 @@ lnk "$REPO/wallust/wallust.toml" "$HOME/.config/wallust/wallust.toml"
 for f in "$REPO"/wallust/.config/wallust/templates/*; do
     lnk "$f" "$HOME/.config/wallust/templates/$(basename "$f")"
 done
+# Temas del escritorio (wallscreen-theme): paletas por tema e instantánea Legacy.
+lnk "$REPO/wallust/.config/wallust/colorschemes" "$HOME/.config/wallust/colorschemes"
+lnk "$REPO/wallust/.config/wallust/legacy"       "$HOME/.config/wallust/legacy"
+mkdir -p "$HOME/.omp/agent/themes"
 
 # ── Foot ──────────────────────────────────────────────────────────────────────
 step "Foot (terminal)"
@@ -94,6 +102,8 @@ lnk "$REPO/zathura/zathurarc" "$HOME/.config/zathura/zathurarc"
 step "lf"
 mkdir -p "$HOME/.config/lf"
 lnk "$REPO/lf/lfrc" "$HOME/.config/lf/lfrc"
+lnk "$REPO/lf/preview.sh" "$HOME/.config/lf/preview.sh"
+chmod +x "$REPO/lf/preview.sh"
 
 # ── Ranger ────────────────────────────────────────────────────────────────────
 step "Ranger"
@@ -136,8 +146,31 @@ mkdir -p "$HOME/.config/scripts"
 for f in "$REPO"/scripts/*.bash "$REPO"/scripts/*.sh; do
     [ -f "$f" ] || continue
     chmod +x "$f"
-    lnk "$f" "$HOME/.config/scripts/$(basename "$f")"
+    name="$(basename "$f")"
+    lnk "$f" "$HOME/.config/scripts/$name"
+    case "$name" in
+        *.bash|*.sh) lnk "$f" "$HOME/.config/scripts/${name%.*}" ;;
+    esac
 done
+for name in kbd-light osd hypr-healthcheck clipboard-menu desktop-profile wallscreen-theme asus-profile; do
+    chmod +x "$REPO/scripts/$name"
+    lnk "$REPO/scripts/$name" "$HOME/.config/scripts/$name"
+done
+# Comando `wallscreen` (abre la TUI del fondo) en el PATH.
+mkdir -p "$HOME/.local/bin"
+chmod +x "$REPO/scripts/wallscreen"
+lnk "$REPO/scripts/wallscreen" "$HOME/.local/bin/wallscreen"
+
+# ── Servicios systemd de usuario ──────────────────────────────────────────────
+step "Servicios systemd de usuario"
+mkdir -p "$HOME/.config/systemd/user"
+for f in "$REPO"/hyprland/.config/systemd/user/*.service; do
+    lnk "$f" "$HOME/.config/systemd/user/$(basename "$f")"
+done
+systemctl --user daemon-reload
+systemctl --user enable waybar.service hypridle.service wallscreen.service \
+    osd.service cliphist-text.service cliphist-image.service hypr-healthcheck.service \
+    organize-downloads.service
 
 # ── Wallpapers ────────────────────────────────────────────────────────────────
 step "Wallpapers"

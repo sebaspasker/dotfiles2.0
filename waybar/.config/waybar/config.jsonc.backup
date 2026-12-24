@@ -1,0 +1,1070 @@
+[
+  {
+    "layer": "top",
+    "position": "top",
+    "margin-top": 4,
+    "margin-left": 6,
+    "margin-right": 6,
+    "height": 0,
+    "spacing": 4,
+    "output": [
+      "eDP-2"
+    ],
+    "modules-left": [
+      "custom/hyprlayout",
+      "hyprland/workspaces",
+      "hyprland/window"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/vpn",
+      "custom/claude",
+      "idle_inhibitor",
+      "network",
+      "pulseaudio",
+      "battery",
+      "tray"
+    ],
+    "custom/claude": {
+      "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
+      "return-type": "json",
+      "interval": 10,
+      "signal": 9,
+      "tooltip": true,
+      "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
+      "exec-if": "test -f ~/.claude/.credentials.json || test -f ~/.codex/auth.json"
+    },
+    "idle_inhibitor": {
+      "format": "{icon}",
+      "format-icons": {
+        "activated": "",
+        "deactivated": ""
+      },
+      "tooltip-format-activated": "Modo despierto: no bloquea ni suspende",
+      "tooltip-format-deactivated": "Idle normal: bloquea y suspende"
+    },
+    "hyprland/workspaces": {
+      "format": "{id} {windows}",
+      "sort-by-number": true,
+      "on-click": "activate",
+      "format-window-separator": " ",
+      "window-rewrite": {
+        "class<foot>": "",
+        "class<zen.*>": "",
+        "class<[Ss]team>": "",
+        "class<gamescope>": "",
+        "class<dolphin>": ""
+      },
+      "window-rewrite-default": "",
+      "tooltips": { "default": "{windows}" }
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 34,
+      "rewrite": {
+        "(.*) - \\1": "$1"
+      },
+      "separate-outputs": true
+    },
+    "custom/hyprlayout": {
+      "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
+      "return-type": "json",
+      "interval": 1,
+      "signal": 8,
+      "tooltip": true,
+      "on-click": "bash ~/.config/hypr/layout-cycle.sh next",
+      "on-scroll-up": "bash ~/.config/hypr/layout-cycle.sh prev",
+      "on-scroll-down": "bash ~/.config/hypr/layout-cycle.sh next",
+      "exec-if": "command -v hyprctl >/dev/null 2>&1"
+    },
+    "clock": {
+      "locale": "es_ES.UTF-8",
+      "format": "󰃰  {:%d/%m   %H:%M}",
+      "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
+    },
+    "group/media": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/media-prev",
+        "custom/media-control",
+        "custom/media-next",
+        "custom/media-info"
+      ]
+    },
+    "custom/media-prev": {
+      "exec": "~/.config/waybar/scripts/media-status.sh previous-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh previous",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-control": {
+      "exec": "~/.config/waybar/scripts/media-status.sh control",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh play-pause",
+      "on-scroll-up": "~/.config/waybar/scripts/media-status.sh previous",
+      "on-scroll-down": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-next": {
+      "exec": "~/.config/waybar/scripts/media-status.sh next-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-info": {
+      "exec": "~/.config/waybar/scripts/media-status.sh info",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "max-length": 30,
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn-status.sh",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh proton-fzf ~/.config/scripts/protonvpn-fzf.bash",
+      "tooltip": true
+    },
+    "custom/spotify-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir spotify-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh spotify-fzf ~/.config/scripts/spotify-fzf.bash",
+      "tooltip": true
+    },
+    "custom/pacman-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir pacman-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh pacman-fzf ~/.config/scripts/pacman-fzf.bash",
+      "tooltip": true
+    },
+    "custom/bluetooth-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir bluetooth-config-terminal\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh bluetooth-config ~/.config/scripts/bluetooth-config-terminal.bash",
+      "tooltip": true
+    },
+    "temperature": {
+      "critical-threshold": 80,
+      "format": "  {temperatureC}°C",
+      "format-critical": "  {temperatureC}°C"
+    },
+    "cpu": {
+      "format": "  {usage}%",
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "memory": {
+      "format": "  {percentage}%",
+      "tooltip-format": "RAM usada: {used:0.1f} GB / {total:0.1f} GB",
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "custom/gpu": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh gpu",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "custom/vram": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh vram",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "backlight": {
+      "format": "󰃟  {percent}%",
+      "tooltip": false
+    },
+    "network": {
+      "format-wifi": "",
+      "format-ethernet": "󰈀",
+      "format-disconnected": "󰖪",
+      "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\n{bandwidthUpBits} 󰕒  {bandwidthDownBits} 󰇚",
+      "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}",
+      "tooltip-format-disconnected": "Sin conexion",
+      "on-click": "~/.config/waybar/scripts/open-wifi-config.sh"
+    },
+    "pulseaudio": {
+      "format": "  {volume}%",
+      "format-muted": "󰝟  muted",
+      "format-bluetooth": "  {volume}%",
+      "scroll-step": 5,
+      "tooltip": false
+    },
+    "battery": {
+      "format": "󰁹  {capacity}%",
+      "format-charging": "󰂄  {capacity}%",
+      "format-full": "󰁹  {capacity}%",
+      "states": {
+        "warning": 30,
+        "critical": 15
+      },
+      "tooltip-format": "{timeTo}\n{power} W"
+    },
+    "tray": {
+      "icon-size": 12,
+      "spacing": 3
+    },
+    "custom/chargerate": {
+      "exec": "upower -i $(upower -e | grep BAT) | rg energy-rate | rg -o '[0-9,]+ W'",
+      "interval": 5,
+      "format": "⚡ {}",
+      "tooltip": false,
+      "exec-if": "upower -e | grep -q BAT"
+    }
+  },
+  {
+    "layer": "top",
+    "position": "top",
+    "margin-top": 4,
+    "margin-left": 6,
+    "margin-right": 6,
+    "height": 0,
+    "spacing": 4,
+    "output": [
+      "HDMI-A-1"
+    ],
+    "modules-left": [
+      "custom/hyprlayout",
+      "hyprland/workspaces",
+      "hyprland/window",
+      "group/media"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/vpn",
+      "custom/claude",
+      "idle_inhibitor",
+      "network",
+      "pulseaudio",
+      "battery",
+      "temperature",
+      "cpu",
+      "memory",
+      "tray"
+    ],
+    "custom/claude": {
+      "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
+      "return-type": "json",
+      "interval": 10,
+      "signal": 9,
+      "tooltip": true,
+      "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
+      "exec-if": "test -f ~/.claude/.credentials.json || test -f ~/.codex/auth.json"
+    },
+    "idle_inhibitor": {
+      "format": "{icon}",
+      "format-icons": {
+        "activated": "",
+        "deactivated": ""
+      },
+      "tooltip-format-activated": "Modo despierto: no bloquea ni suspende",
+      "tooltip-format-deactivated": "Idle normal: bloquea y suspende"
+    },
+    "hyprland/workspaces": {
+      "format": "{id} {windows}",
+      "sort-by-number": true,
+      "on-click": "activate",
+      "format-window-separator": " ",
+      "window-rewrite": {
+        "class<foot>": "",
+        "class<zen.*>": "",
+        "class<[Ss]team>": "",
+        "class<gamescope>": "",
+        "class<dolphin>": ""
+      },
+      "window-rewrite-default": "",
+      "tooltips": { "default": "{windows}" }
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 42,
+      "rewrite": {
+        "(.*) - \\1": "$1"
+      },
+      "separate-outputs": true
+    },
+    "custom/hyprlayout": {
+      "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
+      "return-type": "json",
+      "interval": 1,
+      "signal": 8,
+      "tooltip": true,
+      "on-click": "bash ~/.config/hypr/layout-cycle.sh next",
+      "on-scroll-up": "bash ~/.config/hypr/layout-cycle.sh prev",
+      "on-scroll-down": "bash ~/.config/hypr/layout-cycle.sh next",
+      "exec-if": "command -v hyprctl >/dev/null 2>&1"
+    },
+    "clock": {
+      "locale": "es_ES.UTF-8",
+      "format": "󰃰  {:%d/%m   %H:%M}",
+      "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
+    },
+    "group/media": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/media-prev",
+        "custom/media-control",
+        "custom/media-next",
+        "custom/media-info"
+      ]
+    },
+    "custom/media-prev": {
+      "exec": "~/.config/waybar/scripts/media-status.sh previous-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh previous",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-control": {
+      "exec": "~/.config/waybar/scripts/media-status.sh control",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh play-pause",
+      "on-scroll-up": "~/.config/waybar/scripts/media-status.sh previous",
+      "on-scroll-down": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-next": {
+      "exec": "~/.config/waybar/scripts/media-status.sh next-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-info": {
+      "exec": "~/.config/waybar/scripts/media-status.sh info",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "max-length": 30,
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn-status.sh",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh proton-fzf ~/.config/scripts/protonvpn-fzf.bash",
+      "tooltip": true
+    },
+    "custom/spotify-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir spotify-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh spotify-fzf ~/.config/scripts/spotify-fzf.bash",
+      "tooltip": true
+    },
+    "custom/pacman-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir pacman-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh pacman-fzf ~/.config/scripts/pacman-fzf.bash",
+      "tooltip": true
+    },
+    "custom/bluetooth-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir bluetooth-config-terminal\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh bluetooth-config ~/.config/scripts/bluetooth-config-terminal.bash",
+      "tooltip": true
+    },
+    "temperature": {
+      "critical-threshold": 80,
+      "format": "  {temperatureC}°C",
+      "format-critical": "  {temperatureC}°C"
+    },
+    "cpu": {
+      "format": "  {usage}%",
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "memory": {
+      "format": "  {percentage}%",
+      "tooltip-format": "RAM usada: {used:0.1f} GB / {total:0.1f} GB",
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "custom/gpu": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh gpu",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "custom/vram": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh vram",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "backlight": {
+      "format": "󰃟  {percent}%",
+      "tooltip": false
+    },
+    "network": {
+      "format-wifi": "",
+      "format-ethernet": "󰈀",
+      "format-disconnected": "󰖪",
+      "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\n{bandwidthUpBits} 󰕒  {bandwidthDownBits} 󰇚",
+      "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}",
+      "tooltip-format-disconnected": "Sin conexion",
+      "on-click": "~/.config/waybar/scripts/open-wifi-config.sh"
+    },
+    "pulseaudio": {
+      "format": "  {volume}%",
+      "format-muted": "󰝟  muted",
+      "format-bluetooth": "  {volume}%",
+      "scroll-step": 5,
+      "tooltip": false
+    },
+    "battery": {
+      "format": "󰁹  {capacity}%",
+      "format-charging": "󰂄  {capacity}%",
+      "format-full": "󰁹  {capacity}%",
+      "states": {
+        "warning": 30,
+        "critical": 15
+      },
+      "tooltip-format": "{timeTo}\n{power} W"
+    },
+    "tray": {
+      "icon-size": 12,
+      "spacing": 3
+    },
+    "custom/chargerate": {
+      "exec": "upower -i $(upower -e | grep BAT) | rg energy-rate | rg -o '[0-9,]+ W'",
+      "interval": 5,
+      "format": "⚡ {}",
+      "tooltip": false,
+      "exec-if": "upower -e | grep -q BAT"
+    }
+  },
+  {
+    "layer": "top",
+    "position": "top",
+    "margin-top": 4,
+    "margin-left": 6,
+    "margin-right": 6,
+    "height": 0,
+    "spacing": 4,
+    "output": [
+      "DP-3"
+    ],
+    "modules-left": [
+      "custom/hyprlayout",
+      "hyprland/workspaces",
+      "hyprland/window",
+      "group/media"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/vpn",
+      "custom/claude",
+      "idle_inhibitor",
+      "network",
+      "pulseaudio",
+      "battery",
+      "temperature",
+      "cpu",
+      "memory",
+      "tray"
+    ],
+    "custom/claude": {
+      "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
+      "return-type": "json",
+      "interval": 10,
+      "signal": 9,
+      "tooltip": true,
+      "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
+      "exec-if": "test -f ~/.claude/.credentials.json || test -f ~/.codex/auth.json"
+    },
+    "idle_inhibitor": {
+      "format": "{icon}",
+      "format-icons": {
+        "activated": "",
+        "deactivated": ""
+      },
+      "tooltip-format-activated": "Modo despierto: no bloquea ni suspende",
+      "tooltip-format-deactivated": "Idle normal: bloquea y suspende"
+    },
+    "hyprland/workspaces": {
+      "format": "{id} {windows}",
+      "sort-by-number": true,
+      "on-click": "activate",
+      "format-window-separator": " ",
+      "window-rewrite": {
+        "class<foot>": "",
+        "class<zen.*>": "",
+        "class<[Ss]team>": "",
+        "class<gamescope>": "",
+        "class<dolphin>": ""
+      },
+      "window-rewrite-default": "",
+      "tooltips": { "default": "{windows}" }
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 42,
+      "rewrite": {
+        "(.*) - \\1": "$1"
+      },
+      "separate-outputs": true
+    },
+    "custom/hyprlayout": {
+      "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
+      "return-type": "json",
+      "interval": 1,
+      "signal": 8,
+      "tooltip": true,
+      "on-click": "bash ~/.config/hypr/layout-cycle.sh next",
+      "on-scroll-up": "bash ~/.config/hypr/layout-cycle.sh prev",
+      "on-scroll-down": "bash ~/.config/hypr/layout-cycle.sh next",
+      "exec-if": "command -v hyprctl >/dev/null 2>&1"
+    },
+    "clock": {
+      "locale": "es_ES.UTF-8",
+      "format": "󰃰  {:%H:%M}",
+      "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
+    },
+    "group/media": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/media-prev",
+        "custom/media-control",
+        "custom/media-next",
+        "custom/media-info"
+      ]
+    },
+    "custom/media-prev": {
+      "exec": "~/.config/waybar/scripts/media-status.sh previous-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh previous",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-control": {
+      "exec": "~/.config/waybar/scripts/media-status.sh control",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh play-pause",
+      "on-scroll-up": "~/.config/waybar/scripts/media-status.sh previous",
+      "on-scroll-down": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-next": {
+      "exec": "~/.config/waybar/scripts/media-status.sh next-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-info": {
+      "exec": "~/.config/waybar/scripts/media-status.sh info",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "max-length": 30,
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn-status.sh",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh proton-fzf ~/.config/scripts/protonvpn-fzf.bash",
+      "tooltip": true
+    },
+    "custom/spotify-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir spotify-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh spotify-fzf ~/.config/scripts/spotify-fzf.bash",
+      "tooltip": true
+    },
+    "custom/pacman-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir pacman-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh pacman-fzf ~/.config/scripts/pacman-fzf.bash",
+      "tooltip": true
+    },
+    "custom/bluetooth-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir bluetooth-config-terminal\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh bluetooth-config ~/.config/scripts/bluetooth-config-terminal.bash",
+      "tooltip": true
+    },
+    "network": {
+      "format-wifi": "  {signalStrength}%",
+      "format-ethernet": "󰈀",
+      "format-disconnected": "󰖪",
+      "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\n{bandwidthUpBits} 󰕒  {bandwidthDownBits} 󰇚",
+      "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}",
+      "tooltip-format-disconnected": "Sin conexion",
+      "on-click": "~/.config/waybar/scripts/open-wifi-config.sh"
+    },
+    "pulseaudio": {
+      "format": "  {volume}%",
+      "format-muted": "󰝟",
+      "format-bluetooth": "  {volume}%",
+      "scroll-step": 5,
+      "tooltip": false
+    },
+    "battery": {
+      "format": "󰁹  {capacity}%",
+      "format-charging": "󰂄  {capacity}%",
+      "format-full": "󰁹  {capacity}%",
+      "states": {
+        "warning": 30,
+        "critical": 15
+      },
+      "tooltip-format": "{timeTo}\n{power} W"
+    },
+    "temperature": {
+      "critical-threshold": 80,
+      "format": "  {temperatureC}°C",
+      "format-critical": "  {temperatureC}°C"
+    },
+    "cpu": {
+      "format": "  {usage}%",
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "memory": {
+      "format": "  {percentage}%",
+      "tooltip-format": "RAM usada: {used:0.1f} GB / {total:0.1f} GB",
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "custom/gpu": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh gpu",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "custom/vram": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh vram",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "backlight": {
+      "format": "󰃟  {percent}%",
+      "tooltip": false
+    },
+    "tray": {
+      "icon-size": 12,
+      "spacing": 3
+    },
+    "custom/chargerate": {
+      "exec": "upower -i $(upower -e | grep BAT) | rg energy-rate | rg -o '[0-9,]+ W'",
+      "interval": 5,
+      "format": "⚡ {}",
+      "tooltip": false,
+      "exec-if": "upower -e | grep -q BAT"
+    }
+  },
+  {
+    "layer": "top",
+    "position": "top",
+    "margin-top": 4,
+    "margin-left": 6,
+    "margin-right": 6,
+    "height": 0,
+    "spacing": 2,
+    "output": [
+      "DP-10"
+    ],
+    "modules-left": [
+      "custom/hyprlayout",
+      "hyprland/workspaces",
+      "hyprland/window"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/vpn",
+      "custom/claude",
+      "idle_inhibitor",
+      "network",
+      "pulseaudio",
+      "battery",
+      "temperature",
+      "cpu",
+      "memory",
+      "tray"
+    ],
+    "custom/claude": {
+      "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
+      "return-type": "json",
+      "interval": 10,
+      "signal": 9,
+      "tooltip": true,
+      "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
+      "exec-if": "test -f ~/.claude/.credentials.json || test -f ~/.codex/auth.json"
+    },
+    "idle_inhibitor": {
+      "format": "{icon}",
+      "format-icons": {
+        "activated": "",
+        "deactivated": ""
+      },
+      "tooltip-format-activated": "Modo despierto: no bloquea ni suspende",
+      "tooltip-format-deactivated": "Idle normal: bloquea y suspende"
+    },
+    "hyprland/workspaces": {
+      "format": "{id} {windows}",
+      "sort-by-number": true,
+      "on-click": "activate",
+      "format-window-separator": " ",
+      "window-rewrite": {
+        "class<foot>": "",
+        "class<zen.*>": "",
+        "class<[Ss]team>": "",
+        "class<gamescope>": "",
+        "class<dolphin>": ""
+      },
+      "window-rewrite-default": "",
+      "tooltips": { "default": "{windows}" }
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 34,
+      "rewrite": {
+        "(.*) - \\1": "$1"
+      },
+      "separate-outputs": true
+    },
+    "custom/hyprlayout": {
+      "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
+      "return-type": "json",
+      "interval": 1,
+      "signal": 8,
+      "tooltip": true,
+      "on-click": "bash ~/.config/hypr/layout-cycle.sh next",
+      "on-scroll-up": "bash ~/.config/hypr/layout-cycle.sh prev",
+      "on-scroll-down": "bash ~/.config/hypr/layout-cycle.sh next",
+      "exec-if": "command -v hyprctl >/dev/null 2>&1"
+    },
+    "clock": {
+      "locale": "es_ES.UTF-8",
+      "format": "󰃰  {:%H:%M}",
+      "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
+    },
+    "group/media": {
+      "orientation": "horizontal",
+      "modules": [
+        "custom/media-prev",
+        "custom/media-control",
+        "custom/media-next",
+        "custom/media-info"
+      ]
+    },
+    "custom/media-prev": {
+      "exec": "~/.config/waybar/scripts/media-status.sh previous-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh previous",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-control": {
+      "exec": "~/.config/waybar/scripts/media-status.sh control",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh play-pause",
+      "on-scroll-up": "~/.config/waybar/scripts/media-status.sh previous",
+      "on-scroll-down": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-next": {
+      "exec": "~/.config/waybar/scripts/media-status.sh next-icon",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/media-status.sh next",
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/media-info": {
+      "exec": "~/.config/waybar/scripts/media-status.sh info",
+      "return-type": "json",
+      "interval": 1,
+      "tooltip": true,
+      "max-length": 30,
+      "exec-if": "command -v playerctl >/dev/null 2>&1 || command -v pactl >/dev/null 2>&1"
+    },
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn-status.sh",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh proton-fzf ~/.config/scripts/protonvpn-fzf.bash",
+      "tooltip": true
+    },
+    "custom/spotify-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir spotify-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh spotify-fzf ~/.config/scripts/spotify-fzf.bash",
+      "tooltip": true
+    },
+    "custom/pacman-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir pacman-fzf\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh pacman-fzf ~/.config/scripts/pacman-fzf.bash",
+      "tooltip": true
+    },
+    "custom/bluetooth-launcher": {
+      "exec": "printf '{\"text\":\"\",\"tooltip\":\"Abrir bluetooth-config-terminal\"}\\n'",
+      "return-type": "json",
+      "interval": 3600,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh bluetooth-config ~/.config/scripts/bluetooth-config-terminal.bash",
+      "tooltip": true
+    },
+    "network": {
+      "format-wifi": "  {signalStrength}%",
+      "format-ethernet": "󰈀",
+      "format-disconnected": "󰖪",
+      "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\n{bandwidthUpBits} 󰕒  {bandwidthDownBits} 󰇚",
+      "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}",
+      "tooltip-format-disconnected": "Sin conexion",
+      "on-click": "~/.config/waybar/scripts/open-wifi-config.sh"
+    },
+    "pulseaudio": {
+      "format": "  {volume}%",
+      "format-muted": "󰝟",
+      "format-bluetooth": "  {volume}%",
+      "scroll-step": 5,
+      "tooltip": false
+    },
+    "battery": {
+      "format": "󰁹  {capacity}%",
+      "format-charging": "󰂄  {capacity}%",
+      "format-full": "󰁹  {capacity}%",
+      "states": {
+        "warning": 30,
+        "critical": 15
+      },
+      "tooltip-format": "{timeTo}\n{power} W"
+    },
+    "temperature": {
+      "critical-threshold": 80,
+      "format": "  {temperatureC}°C",
+      "format-critical": "  {temperatureC}°C"
+    },
+    "cpu": {
+      "format": "  {usage}%",
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "memory": {
+      "format": "  {percentage}%",
+      "tooltip-format": "RAM usada: {used:0.1f} GB / {total:0.1f} GB",
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "custom/gpu": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh gpu",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "custom/vram": {
+      "exec": "~/.config/waybar/scripts/nvidia-status.sh vram",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh nvtop nvtop",
+      "tooltip": true,
+      "exec-if": "test -d /proc/driver/nvidia/gpus"
+    },
+    "backlight": {
+      "format": "󰃟  {percent}%",
+      "tooltip": false
+    },
+    "tray": {
+      "icon-size": 12,
+      "spacing": 3
+    },
+    "custom/chargerate": {
+      "exec": "upower -i $(upower -e | grep BAT) | rg energy-rate | rg -o '[0-9,]+ W'",
+      "interval": 5,
+      "format": "⚡ {}",
+      "tooltip": false,
+      "exec-if": "upower -e | grep -q BAT"
+    }
+  },
+  {
+    "layer": "top",
+    "position": "top",
+    "margin-top": 4,
+    "margin-left": 6,
+    "margin-right": 6,
+    "height": 0,
+    "spacing": 2,
+    "output": [
+      "DP-11"
+    ],
+    "modules-left": [
+      "custom/hyprlayout",
+      "hyprland/workspaces",
+      "hyprland/window"
+    ],
+    "modules-center": [
+      "clock"
+    ],
+    "modules-right": [
+      "custom/vpn",
+      "custom/claude",
+      "idle_inhibitor",
+      "network",
+      "pulseaudio",
+      "battery",
+      "temperature",
+      "cpu",
+      "memory",
+      "tray"
+    ],
+    "custom/claude": {
+      "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
+      "return-type": "json",
+      "interval": 10,
+      "signal": 9,
+      "tooltip": true,
+      "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
+      "exec-if": "test -f ~/.claude/.credentials.json || test -f ~/.codex/auth.json"
+    },
+    "idle_inhibitor": {
+      "format": "{icon}",
+      "format-icons": {
+        "activated": "",
+        "deactivated": ""
+      },
+      "tooltip-format-activated": "Modo despierto: no bloquea ni suspende",
+      "tooltip-format-deactivated": "Idle normal: bloquea y suspende"
+    },
+    "hyprland/workspaces": {
+      "format": "{id} {windows}",
+      "sort-by-number": true,
+      "on-click": "activate",
+      "format-window-separator": " ",
+      "window-rewrite": {
+        "class<foot>": "",
+        "class<zen.*>": "",
+        "class<[Ss]team>": "",
+        "class<gamescope>": "",
+        "class<dolphin>": ""
+      },
+      "window-rewrite-default": "",
+      "tooltips": { "default": "{windows}" }
+    },
+    "hyprland/window": {
+      "format": "{}",
+      "max-length": 34,
+      "rewrite": {
+        "(.*) - \\1": "$1"
+      },
+      "separate-outputs": true
+    },
+    "custom/hyprlayout": {
+      "exec": "bash ~/.config/waybar/scripts/layout-status.sh",
+      "return-type": "json",
+      "interval": 1,
+      "signal": 8,
+      "tooltip": true,
+      "on-click": "bash ~/.config/hypr/layout-cycle.sh next",
+      "on-scroll-up": "bash ~/.config/hypr/layout-cycle.sh prev",
+      "on-scroll-down": "bash ~/.config/hypr/layout-cycle.sh next",
+      "exec-if": "command -v hyprctl >/dev/null 2>&1"
+    },
+    "clock": {
+      "locale": "es_ES.UTF-8",
+      "format": "󰃰  {:%H:%M}",
+      "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
+    },
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn-status.sh",
+      "return-type": "json",
+      "interval": 5,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh proton-fzf ~/.config/scripts/protonvpn-fzf.bash",
+      "tooltip": true
+    },
+    "network": {
+      "format-wifi": "  {signalStrength}%",
+      "format-ethernet": "󰈀",
+      "format-disconnected": "󰖪",
+      "tooltip-format-wifi": "{essid}\n{ipaddr}/{cidr}\n{bandwidthUpBits} 󰕒  {bandwidthDownBits} 󰇚",
+      "tooltip-format-ethernet": "{ifname}\n{ipaddr}/{cidr}",
+      "tooltip-format-disconnected": "Sin conexion",
+      "on-click": "~/.config/waybar/scripts/open-wifi-config.sh"
+    },
+    "pulseaudio": {
+      "format": "  {volume}%",
+      "format-muted": "󰝟",
+      "format-bluetooth": "  {volume}%",
+      "scroll-step": 5,
+      "tooltip": false
+    },
+    "battery": {
+      "format": "󰁹  {capacity}%",
+      "format-charging": "󰂄  {capacity}%",
+      "format-full": "󰁹  {capacity}%",
+      "states": {
+        "warning": 30,
+        "critical": 15
+      },
+      "tooltip-format": "{timeTo}\n{power} W"
+    },
+    "temperature": {
+      "critical-threshold": 80,
+      "format": "  {temperatureC}°C",
+      "format-critical": "  {temperatureC}°C"
+    },
+    "cpu": {
+      "format": "  {usage}%",
+      "tooltip": true,
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "memory": {
+      "format": "  {percentage}%",
+      "tooltip-format": "RAM usada: {used:0.1f} GB / {total:0.1f} GB",
+      "on-click": "~/.config/waybar/scripts/open-terminal-tool.sh btop --size 55% 55% btop"
+    },
+    "tray": {
+      "icon-size": 12,
+      "spacing": 3
+    }
+  }
+]

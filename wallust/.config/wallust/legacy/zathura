@@ -1,0 +1,6 @@
+set recolor-lightcolor "#000000"
+set recolor-darkcolor "#F5F1E7"
+
+set recolor true
+
+set selection-clipboard clipboard

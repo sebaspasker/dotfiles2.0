@@ -36,32 +36,31 @@ progress_bar_corner_radius = 3
 progress_bar_frame_width = 1
 
 separator_height = 1
-separator_color = "#FFFFFF"
+separator_color = "{{color0}}"
 
 ignore_dbusclose = false
 force_xwayland = false
 
-frame_color = "#FFFFFF"
-highlight = "#FFFFFF"
+frame_color = "{{color8}}"
+highlight = "{{color3}}"
 
 [experimental]
 per_monitor_dpi = false
 
 [urgency_low]
 timeout = 2
-background = "{{background | darken(0.8)}}ee"
-foreground = "{{foreground}}"
-frame_color = "{{color4}}"
+background = "#{{background | strip | lower}}cc"
+foreground = "{{color8}}"
+frame_color = "{{color0}}"
 
 [urgency_normal]
 timeout = 3
-background = "{{background | darken(0.8)}}80"
+background = "#{{background | strip | lower}}dd"
 foreground = "{{foreground}}"
-frame_color = "{{color6}}"
+frame_color = "{{color8}}"
 
 [urgency_critical]
-timeout = 4
-background = "{{background | darken(0.8)}}ee"
+timeout = 5
+background = "#{{background | strip | lower}}ee"
 foreground = "{{foreground}}"
-frame_color = "{{color9}}"
-
+frame_color = "{{color1}}"

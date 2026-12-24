@@ -24,7 +24,7 @@ get_layout() {
 set_layout() {
     local layout="$1"
 
-    hyprctl keyword general:layout "$layout" >/dev/null
+    hyprctl eval "hl.config({ general = { layout = '$layout' } })" >/dev/null
     printf '%s\n' "$layout" > "$state_file"
     pkill -RTMIN+8 waybar 2>/dev/null || true
 }

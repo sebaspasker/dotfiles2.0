@@ -1,0 +1,26 @@
+# >>> wallscreen-theme (generado por wallust; wallscreen-theme lo copia a config.toml)
+[theme]
+name = "catppuccin"
+auto_switch = false
+
+[theme.custom]
+accent = "{{cursor}}"
+panel_bg = "{{background}}"
+sidebar_bg = "{{color0 | lighten(0.04)}}"
+active_row_bg = "{{color0 | lighten(0.12)}}"
+selection_bg = "{{color0 | lighten(0.18)}}"
+surface0 = "{{color0 | lighten(0.08)}}"
+surface1 = "{{color0 | lighten(0.14)}}"
+surface_dim = "{{color0 | lighten(0.05)}}"
+overlay0 = "{{color8}}"
+overlay1 = "{{color8 | lighten(0.20)}}"
+text = "{{foreground}}"
+subtext0 = "{{color8 | lighten(0.45)}}"
+mauve = "{{color5 | lighten(0.20)}}"
+green = "{{color2 | lighten(0.20)}}"
+yellow = "{{color3 | lighten(0.20)}}"
+red = "{{color1 | lighten(0.20)}}"
+blue = "{{color4 | lighten(0.25)}}"
+teal = "{{color6 | lighten(0.20)}}"
+peach = "{{color3 | lighten(0.35)}}"
+# <<< wallscreen-theme

@@ -1,4 +1,6 @@
-" Generado por wallust
+" Wallust generated colorscheme — do not edit manually
+let g:colors_name = "mycolors"
+
 if exists('syntax_on')
   syntax reset
 endif
@@ -10,24 +12,52 @@ if has('termguicolors')
   set termguicolors
 endif
 
-highlight Normal       guifg={{foreground}} guibg={{background}}
-highlight LineNr       guifg={{color8}}     guibg={{background}}
-highlight CursorLineNr guifg={{color7}}     gui=bold
-highlight CursorLine   guibg={{color0}}
-highlight Comment      guifg={{color8}}     gui=italic
-highlight Constant     guifg={{color3}}
-highlight String       guifg={{color2}}
-highlight Identifier   guifg={{color6}}
-highlight Function     guifg={{color4}}
-highlight Statement    guifg={{color5}}
-highlight Type         guifg={{color6}}
-highlight PreProc      guifg={{color5}}
-highlight Special      guifg={{color1}}
-highlight Visual       guibg={{color8}}
-highlight Search       guifg={{background}} guibg={{color3}}
-highlight StatusLine   guifg={{foreground}} guibg={{color0}}
-highlight StatusLineNC guifg={{color8}}     guibg={{color0}}
-highlight VertSplit    guifg={{color0}}     guibg={{color0}}
-highlight SignColumn   guibg={{background}}
-highlight Pmenu        guifg={{foreground}} guibg={{color0}}
-highlight PmenuSel     guifg={{background}} guibg={{color4}}
+" Terminal escape codes for italic/bold (required for foot, alacritty, etc.)
+let &t_ZH="\e[3m"
+let &t_ZR="\e[23m"
+let &t_md="\e[1m"
+let &t_me="\e[0m"
+
+highlight Normal       guifg={{foreground}} guibg={{color0 | darken(0.35)}} cterm=NONE
+highlight LineNr       guifg={{color8 | lighten(0.22)}} guibg=NONE cterm=NONE
+highlight CursorLineNr guifg={{color3 | lighten(0.45)}} gui=bold cterm=bold
+highlight CursorLine   guibg={{color0 | darken(0.20)}} cterm=NONE
+highlight Comment      guifg={{color8 | lighten(0.35)}} gui=italic cterm=italic
+highlight Constant     guifg={{color6 | lighten(0.40)}} gui=bold cterm=bold
+highlight String       guifg={{color2 | lighten(0.38)}} gui=italic cterm=italic
+highlight Identifier   guifg={{color4 | lighten(0.58)}} cterm=NONE
+highlight Function     guifg={{color3 | lighten(0.40)}} gui=bold cterm=bold
+highlight Statement    guifg={{color1 | lighten(0.40)}} gui=bold cterm=bold
+highlight Type         guifg={{color6 | lighten(0.40)}} gui=bold,italic cterm=bold,italic
+highlight PreProc      guifg={{color5 | lighten(0.55)}} gui=italic cterm=italic
+highlight Special      guifg={{color5 | lighten(0.55)}} gui=bold cterm=bold
+highlight Visual       guibg={{color0 | lighten(0.12)}} cterm=NONE
+highlight Search       guifg={{color0 | darken(0.35)}} guibg={{color3 | lighten(0.40)}} gui=bold cterm=bold
+highlight StatusLine   guifg={{foreground}} guibg={{color0 | darken(0.10)}} gui=bold cterm=bold
+highlight StatusLineNC guifg={{color8 | lighten(0.22)}} guibg={{color0 | darken(0.20)}} cterm=NONE
+highlight VertSplit    guifg={{color0 | lighten(0.05)}} guibg=NONE cterm=NONE
+highlight SignColumn   guibg=NONE
+highlight Pmenu        guifg={{foreground}} guibg={{color0 | darken(0.25)}} cterm=NONE
+highlight PmenuSel     guifg={{color0 | darken(0.35)}} guibg={{color6 | lighten(0.40)}} gui=bold cterm=bold
+highlight Underlined   guifg={{color4 | lighten(0.58)}} gui=underline,italic cterm=underline,italic
+highlight SpellBad     gui=undercurl guisp={{color1 | lighten(0.40)}} cterm=underline
+highlight SpellCap     gui=NONE cterm=NONE
+highlight SpellRare    gui=NONE cterm=NONE
+highlight SpellLocal   gui=NONE cterm=NONE
+
+" Extra groups for richer highlighting
+highlight Keyword      guifg={{color1 | lighten(0.40)}} gui=bold cterm=bold
+highlight Number       guifg={{color6 | lighten(0.40)}} gui=bold cterm=bold
+highlight Float        guifg={{color6 | lighten(0.40)}} gui=bold cterm=bold
+highlight Boolean      guifg={{color6 | lighten(0.40)}} gui=bold,italic cterm=bold,italic
+highlight Operator     guifg={{foreground}} cterm=NONE
+highlight Delimiter    guifg={{color8 | lighten(0.35)}} cterm=NONE
+highlight Title        guifg={{color4 | lighten(0.58)}} gui=bold cterm=bold
+highlight Todo         guifg={{color3 | lighten(0.45)}} guibg=NONE gui=bold,italic cterm=bold,italic
+highlight MatchParen   guifg={{foreground}} guibg={{color4 | lighten(0.20)}} gui=bold cterm=bold
+highlight ErrorMsg     guifg={{color1 | lighten(0.45)}} guibg=NONE gui=bold cterm=bold
+highlight WarningMsg   guifg={{color3 | lighten(0.40)}} gui=bold cterm=bold
+highlight DiffAdd      guifg={{color2 | lighten(0.38)}} guibg=NONE gui=bold cterm=bold
+highlight DiffChange   guifg={{color3 | lighten(0.40)}} guibg=NONE cterm=NONE
+highlight DiffDelete   guifg={{color1 | lighten(0.40)}} guibg=NONE gui=bold cterm=bold
+highlight Folded       guifg={{color8 | lighten(0.30)}} guibg={{color0 | darken(0.20)}} gui=italic cterm=italic

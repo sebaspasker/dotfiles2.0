@@ -1,0 +1,13 @@
+[Unit]
+Description=Validate the Hyprland desktop environment
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=%h/.config/scripts/hypr-healthcheck
+
+[Install]
+WantedBy=graphical-session.target

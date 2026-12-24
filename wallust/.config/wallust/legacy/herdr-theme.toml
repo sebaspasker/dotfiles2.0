@@ -1,0 +1,5 @@
+# >>> wallscreen-theme
+[theme]
+name = "gruvbox"
+auto_switch = false
+# <<< wallscreen-theme

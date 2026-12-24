@@ -1,5 +1,5 @@
-set recolor-lightcolor "#010202"
-set recolor-darkcolor "#F2F2F2"
+set recolor-lightcolor "#000000"
+set recolor-darkcolor "#F5F1E7"
 
 set recolor true
 

@@ -1,26 +1,25 @@
-# Wallust colors for Hyprland
-$background = rgba({{background | replace("#", "")}}ff)
-$foreground = rgba({{foreground | replace("#", "")}}ff)
+$background = rgba({{background | strip | lower}}ff)
+$foreground = rgba({{foreground | strip | lower}}ff)
 
-$color0 = rgba({{color0 | replace("#", "")}}ff)
-$color1 = rgba({{color1 | replace("#", "")}}ff)
-$color2 = rgba({{color2 | replace("#", "")}}ff)
-$color3 = rgba({{color3 | replace("#", "")}}ff)
-$color4 = rgba({{color4 | replace("#", "")}}ff)
-$color5 = rgba({{color5 | replace("#", "")}}ff)
-$color6 = rgba({{color6 | replace("#", "")}}ff)
-$color7 = rgba({{color7 | replace("#", "")}}ff)
+$color0 = rgba({{color0 | strip | lower}}ff)
+$color1 = rgba({{color1 | strip | lower}}ff)
+$color2 = rgba({{color2 | strip | lower}}ff)
+$color3 = rgba({{color3 | strip | lower}}ff)
+$color4 = rgba({{color4 | strip | lower}}ff)
+$color5 = rgba({{color5 | strip | lower}}ff)
+$color6 = rgba({{color6 | strip | lower}}ff)
+$color7 = rgba({{color7 | strip | lower}}ff)
 
 general {
-    col.active_border = $color4
-    col.inactive_border = $color1
+    col.active_border = rgba({{color6 | strip | lower}}ff)
+    col.inactive_border = rgba({{color0 | strip | lower}}ff)
 }
 
 decoration {
     shadow {
         enabled = true
-        range = 4
+        range = 6
         render_power = 3
-        color = $background
+        color = rgba({{background | strip | lower}}88)
     }
 }

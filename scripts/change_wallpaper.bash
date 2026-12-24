@@ -62,4 +62,6 @@ hyprctl monitors -j | jq -r '.[].name' | while read -r MONITOR; do
 done
 
 hyprctl hyprpaper unload all
+
+wallust run "$WALLPAPER_PATH"
 echo "Wallpaper aplicado: $WALLPAPER_PATH"

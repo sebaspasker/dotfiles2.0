@@ -1,0 +1,39 @@
+#!/bin/bash
+# asus-profile - cambia el perfil de asusctl (Quiet / Balanced / Performance), notifica de cuál a cuál
+# ha cambiado y refresca el módulo de Waybar.
+#   asus-profile                         siguiente perfil (Alt+Shift+º, Windows+Shift+Espacio, clic en Waybar)
+#   asus-profile quiet|balanced|performance   perfil concreto (Windows+Shift+1/2/3)
+set -euo pipefail
+
+ASUSCTL_BIN="${ASUSCTL_BIN:-asusctl}"
+NOTIFY_BIN="${NOTIFY_BIN:-notify-send}"
+PKILL_BIN="${PKILL_BIN:-pkill}"
+WAYBAR_SIGNAL=11 # custom/asus-profile en waybar/config.jsonc
+
+active_profile() {
+    "$ASUSCTL_BIN" profile get | sed -n 's/^Active profile: //p'
+}
+
+notify() {
+    "$NOTIFY_BIN" -a 'Perfil ASUS' "$@" 2>/dev/null || true
+}
+
+case "${1:-}" in
+    "")          action=(profile next) ;;
+    quiet)       action=(profile set Quiet) ;;
+    balanced)    action=(profile set Balanced) ;;
+    performance) action=(profile set Performance) ;;
+    *) echo "Uso: asus-profile [quiet|balanced|performance]" >&2; exit 2 ;;
+esac
+
+before="$(active_profile)"
+if ! error="$("$ASUSCTL_BIN" "${action[@]}" 2>&1 >/dev/null)"; then
+    notify -u critical 'No se pudo cambiar el perfil ASUS' "${error:-asusctl falló}"
+    echo "No se pudo cambiar el perfil ASUS: ${error:-asusctl falló}" >&2
+    exit 1
+fi
+after="$(active_profile)"
+
+"$PKILL_BIN" -RTMIN+"$WAYBAR_SIGNAL" -x waybar 2>/dev/null || true
+notify 'Perfil ASUS cambiado' "$before → $after"
+printf '%s → %s\n' "$before" "$after"

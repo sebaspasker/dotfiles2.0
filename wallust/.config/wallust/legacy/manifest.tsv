@@ -1,0 +1,11 @@
+zathura	~/.config/zathura/zathurarc
+foot	~/.config/foot/foot-colors.ini
+alacritty	~/.config/alacritty/colors.toml
+hpyrland	~/Documentos/dotfiles/hyprland/.config/hypr/colors.lua
+ashell	~/.config/ashell/style.css
+waybar	~/.config/waybar/colors.css
+vim	~/.vim/colors/mycolors.vim
+dunst	~/.config/dunst/dunstrc
+fuzzel	~/.config/fuzzel/colors.ini
+starship	~/.config/starship.toml
+fish	~/.config/fish/conf.d/wallust-colors.fish

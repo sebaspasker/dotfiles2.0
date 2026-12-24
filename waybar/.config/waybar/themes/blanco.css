@@ -1,0 +1,14 @@
+/* Blanco — plata oscura, destellos blancos.
+   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css).
+   Nombres heredados de NETRUNNER: neon_cyan = neón principal, neon_magenta = luz (luna/sol),
+   neon_lime = estado correcto. */
+@define-color bg           #141518;
+@define-color panel        #202226;
+@define-color cyber_panel  #191A1D;
+@define-color fg           #F4F6FA;
+@define-color fg_dim       #9AA0AA;
+@define-color accent       #C8CFDB;
+@define-color urgent       #FFA53A;
+@define-color neon_cyan    #E8EEF8;
+@define-color neon_magenta #8FB4FF;
+@define-color neon_lime    #C9FFD0;

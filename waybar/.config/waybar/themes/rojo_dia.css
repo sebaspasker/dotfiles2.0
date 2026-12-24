@@ -1,0 +1,14 @@
+/* Rojo Día — rojo muy oscuro, sol rojo.
+   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css).
+   Nombres heredados de NETRUNNER: neon_cyan = neón principal, neon_magenta = luz (luna/sol),
+   neon_lime = estado correcto. */
+@define-color bg           #160505;
+@define-color panel        #250A08;
+@define-color cyber_panel  #1C0706;
+@define-color fg           #FFE6DF;
+@define-color fg_dim       #B07A70;
+@define-color accent       #E0504A;
+@define-color urgent       #FFB13A;
+@define-color neon_cyan    #FF3B3B;
+@define-color neon_magenta #FF9A62;
+@define-color neon_lime    #FFD36A;

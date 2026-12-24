@@ -1,0 +1,427 @@
+#!/usr/bin/env python3
+"""kbd-light - control de la retroiluminacion del teclado ASUS TUF A16 (FA608UP).
+
+El teclado es 1 zona RGB y habla el estandar HID LampArray (usage page 0x59):
+  Report 0x46 = LampArrayControlReport (AutonomousMode)
+  Report 0x45 = LampRangeUpdateReport  (flags, idStart, idEnd, R, G, B, intensidad)
+
+Como solo hay 1 zona, los efectos animados (breathe/rainbow/reactive) se generan
+por software desde un pequeno proceso en segundo plano.
+
+Acceso: requiere abrir /dev/hidraw* (y /dev/input/event* para 'reactive').
+Tras el setup (grupo input + regla udev) funciona sin sudo; si no, se auto-eleva
+con sudo cuando se ejecuta en una terminal interactiva.
+
+Uso:
+  kbd-light on  [color]            Enciende (color opcional, por defecto blanco)
+  kbd-light off                    Apaga
+  kbd-light color <hex|nombre>     Color fijo (ej: ff0000, #00ff00, red)
+  kbd-light cycle                  Avanza al siguiente color de la paleta fija
+  kbd-light breathe <color> [vel]  Efecto respiracion (vel 1-10, def 5)
+  kbd-light rainbow [vel]          Ciclo de arcoiris (vel 1-10, def 5)
+  kbd-light reactive [color] [vel] Destello al teclear (vel 1-10, def 5)
+  kbd-light bright <0-100|+N|-N>   Ajusta brillo del color actual (% absoluto o relativo)
+  kbd-light status                 Muestra el estado actual
+
+Colores con nombre: red green blue white cyan magenta yellow orange purple pink off
+"""
+import os
+import sys
+import time
+import fcntl
+import array
+import math
+import struct
+import signal
+import colorsys
+import subprocess
+
+# --- Constantes HID LampArray (coleccion estandar) ---
+REPORT_CONTROL = 0x46   # AutonomousMode (1 byte)
+REPORT_RANGE   = 0x45   # LampRangeUpdateReport
+LAMP_COMPLETE  = 0x01   # bit LampUpdateComplete en UpdateFlags
+
+NAMED = {
+    "red": (255, 0, 0), "green": (0, 255, 0), "blue": (0, 0, 255),
+    "white": (255, 255, 255), "cyan": (0, 255, 255), "magenta": (255, 0, 255),
+    "yellow": (255, 255, 0), "orange": (255, 80, 0), "purple": (140, 0, 255),
+    "pink": (255, 40, 120), "off": (0, 0, 0),
+}
+
+# Paleta del comando 'cycle' (orden = orden de rotacion)
+CYCLE = [
+    ("blanco",      "ffffff"),
+    ("rojo",        "ff0000"),
+    ("azul claro",  "33bbff"),
+    ("azul oscuro", "0000cc"),
+    ("verde",       "00ff00"),
+]
+
+KBD_EVDEV_NAME = "AT Translated Set 2 keyboard"
+# input_event nativo en x86_64: timeval(2 long) + type + code + value
+EV_FMT = "llHHi"
+EV_SZ = struct.calcsize(EV_FMT)
+EV_KEY = 0x01
+
+
+# ---------------------------------------------------------------------------
+# Estado (directorio por-usuario, sobrevive a sudo -E vía XDG_RUNTIME_DIR)
+# ---------------------------------------------------------------------------
+def state_dir():
+    xdg = os.environ.get("XDG_RUNTIME_DIR")
+    d = os.path.join(xdg, "kbd-light") if xdg else f"/tmp/kbd-light-{os.getuid()}"
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def _path(name):
+    return os.path.join(state_dir(), name)
+
+
+def save_state(text):
+    with open(_path("state"), "w") as fh:
+        fh.write(text)
+
+
+def read_state():
+    try:
+        with open(_path("state")) as fh:
+            return fh.read().strip()
+    except OSError:
+        return "desconocido"
+
+
+def read_bright():
+    """Brillo persistido en % (0-100); por defecto 100."""
+    try:
+        with open(_path("bright")) as fh:
+            return max(0, min(100, int(fh.read().strip())))
+    except (OSError, ValueError):
+        return 100
+
+
+def save_bright(pct):
+    with open(_path("bright"), "w") as fh:
+        fh.write(str(pct))
+
+
+def bright_intensity():
+    return int(read_bright() * 255 / 100)
+
+
+# ---------------------------------------------------------------------------
+# Dispositivo / permisos
+# ---------------------------------------------------------------------------
+def find_hidraw():
+    base = "/sys/class/hidraw"
+    for node in sorted(os.listdir(base)):
+        try:
+            with open(f"{base}/{node}/device/uevent") as fh:
+                txt = fh.read()
+        except OSError:
+            continue
+        if "0B05" in txt and "19B6" in txt:
+            return f"/dev/{node}"
+    sys.exit("No se encontro el controlador del teclado (0B05:19B6).")
+
+
+def find_keyboard_evdev():
+    base = "/sys/class/input"
+    for node in sorted(os.listdir(base)):
+        if not node.startswith("event"):
+            continue
+        try:
+            with open(f"{base}/{node}/device/name") as fh:
+                if fh.read().strip() == KBD_EVDEV_NAME:
+                    return f"/dev/input/{node}"
+        except OSError:
+            continue
+    return None
+
+
+def ensure_access():
+    """Comprueba acceso al hidraw; si falta y hay terminal, re-lanza con sudo -E."""
+    path = find_hidraw()
+    try:
+        os.close(os.open(path, os.O_RDWR))
+    except PermissionError:
+        if os.geteuid() != 0 and sys.stdin.isatty():
+            os.execvp("sudo", ["sudo", "-E", sys.executable,
+                                os.path.abspath(__file__)] + sys.argv[1:])
+        sys.exit(f"Sin permiso para {path}. Haz el setup (grupo input + udev) "
+                 f"o ejecuta con sudo.")
+
+
+def open_dev():
+    return os.open(find_hidraw(), os.O_RDWR)
+
+
+def set_feature(fd, data):
+    buf = array.array("B", data)
+    ioc = (3 << 30) | (len(buf) << 16) | (0x48 << 8) | 6  # HIDIOCSFEATURE
+    fcntl.ioctl(fd, ioc, buf)
+
+
+def host_control(fd):
+    set_feature(fd, [REPORT_CONTROL, 0x00])          # AutonomousMode = 0
+
+
+def set_color(fd, r, g, b, intensity=0xFF):
+    set_feature(fd, [REPORT_RANGE, LAMP_COMPLETE,
+                     0x00, 0x00,    # LampIdStart = 0
+                     0x00, 0x00,    # LampIdEnd   = 0
+                     r & 0xFF, g & 0xFF, b & 0xFF, intensity & 0xFF])
+
+
+# ---------------------------------------------------------------------------
+# Animaciones (daemon)
+# ---------------------------------------------------------------------------
+def stop_animation():
+    pidfile = _path("anim.pid")
+    try:
+        with open(pidfile) as fh:
+            pid = int(fh.read().strip())
+    except (OSError, ValueError):
+        return
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        os.remove(pidfile)
+    except OSError:
+        pass
+
+
+def spawn_animation(args):
+    stop_animation()
+    devnull = open(os.devnull, "wb")
+    proc = subprocess.Popen(
+        [sys.executable, os.path.abspath(__file__), "__anim"] + args,
+        stdout=devnull, stderr=devnull, stdin=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    with open(_path("anim.pid"), "w") as fh:
+        fh.write(str(proc.pid))
+
+
+# ---------------------------------------------------------------------------
+# Parseo
+# ---------------------------------------------------------------------------
+def parse_color(token):
+    t = token.lower().lstrip("#")
+    if t in NAMED:
+        return NAMED[t]
+    if len(t) == 6:
+        try:
+            return tuple(int(t[i:i + 2], 16) for i in (0, 2, 4))
+        except ValueError:
+            pass
+    sys.exit(f"Color invalido: {token!r} (usa RRGGBB o un nombre)")
+
+
+def parse_speed(token, default=5):
+    if token is None:
+        return default
+    try:
+        return max(1, min(10, int(token)))
+    except ValueError:
+        sys.exit("La velocidad debe ser un numero 1-10.")
+
+
+# ---------------------------------------------------------------------------
+# Modo daemon
+# ---------------------------------------------------------------------------
+def run_anim(argv):
+    effect = argv[0] if argv else "breathe"
+    fd = open_dev()
+    host_control(fd)
+
+    running = {"v": True}
+    signal.signal(signal.SIGTERM, lambda *_: running.update(v=False))
+
+    if effect == "breathe":
+        r, g, b = parse_color(argv[1]) if len(argv) > 1 else (255, 255, 255)
+        speed = parse_speed(argv[2] if len(argv) > 2 else None)
+        step = 0.04 * speed
+        phase = 0.0
+        while running["v"]:
+            level = (math.sin(phase) + 1) / 2
+            set_color(fd, r, g, b, int(level * 255))
+            phase = (phase + step) % math.tau
+            time.sleep(0.03)
+
+    elif effect == "rainbow":
+        speed = parse_speed(argv[1] if len(argv) > 1 else None)
+        hue = 0.0
+        step = 0.002 * speed
+        while running["v"]:
+            r, g, b = (int(c * 255) for c in colorsys.hsv_to_rgb(hue, 1.0, 1.0))
+            set_color(fd, r, g, b, 0xFF)
+            hue = (hue + step) % 1.0
+            time.sleep(0.03)
+
+    elif effect == "reactive":
+        r, g, b = parse_color(argv[1]) if len(argv) > 1 else (255, 255, 255)
+        speed = parse_speed(argv[2] if len(argv) > 2 else None)
+        kbd = find_keyboard_evdev()
+        if not kbd:
+            os.close(fd)
+            sys.exit("No se encontro el teclado evdev.")
+        try:
+            kfd = os.open(kbd, os.O_RDONLY | os.O_NONBLOCK)
+        except PermissionError:
+            os.close(fd)
+            sys.exit(f"Sin permiso para {kbd} (anadete al grupo 'input').")
+        base = 24                       # brillo de reposo (~9%)
+        decay = 1.0 - 0.03 * speed      # vel alta = desvanece mas rapido
+        level = 0.0
+        last = -1
+        while running["v"]:
+            while True:                 # vaciar eventos pendientes
+                try:
+                    data = os.read(kfd, EV_SZ * 32)
+                except BlockingIOError:
+                    break
+                if not data:
+                    break
+                for off in range(0, len(data) - EV_SZ + 1, EV_SZ):
+                    _, _, etype, _code, val = struct.unpack(
+                        EV_FMT, data[off:off + EV_SZ])
+                    if etype == EV_KEY and val == 1:   # pulsacion
+                        level = 1.0
+            inten = int(base + level * (255 - base))
+            if inten != last:
+                set_color(fd, r, g, b, inten)
+                last = inten
+            level *= decay
+            time.sleep(0.015)
+        os.close(kfd)
+
+    os.close(fd)
+    sys.exit(0)
+
+
+# ---------------------------------------------------------------------------
+# CLI
+# ---------------------------------------------------------------------------
+def usage():
+    print(__doc__.strip())
+    sys.exit(1)
+
+
+def main():
+    if len(sys.argv) < 2:
+        usage()
+
+    cmd = sys.argv[1]
+    args = sys.argv[2:]
+
+    if cmd == "__anim":
+        run_anim(args)
+        return
+
+    if cmd in ("-h", "--help", "help"):
+        usage()
+
+    if cmd == "status":
+        print(f"Estado: {read_state()}")
+        anim = "ninguna"
+        pidfile = _path("anim.pid")
+        if os.path.exists(pidfile):
+            try:
+                with open(pidfile) as fh:
+                    pid = int(fh.read().strip())
+                os.kill(pid, 0)
+                anim = f"activa (pid {pid})"
+            except (OSError, ValueError):
+                anim = "ninguna"
+        print(f"Animacion: {anim}")
+        return
+
+    # Comandos que tocan el hardware
+    ensure_access()
+    stop_animation()
+
+    if cmd == "on":
+        color = parse_color(args[0]) if args else (255, 255, 255)
+        fd = open_dev(); host_control(fd)
+        set_color(fd, *color, bright_intensity()); os.close(fd)
+        save_state(f"on {color[0]:02x}{color[1]:02x}{color[2]:02x}")
+        print(f"Encendido ({color[0]:02x}{color[1]:02x}{color[2]:02x}).")
+
+    elif cmd == "off":
+        fd = open_dev(); host_control(fd); set_color(fd, 0, 0, 0, 0); os.close(fd)
+        save_state("off")
+        print("Apagado.")
+
+    elif cmd in ("color", "static"):
+        if not args:
+            sys.exit("Falta el color. Ej: kbd-light color ff0000")
+        color = parse_color(args[0])
+        fd = open_dev(); host_control(fd)
+        set_color(fd, *color, bright_intensity()); os.close(fd)
+        save_state(f"on {color[0]:02x}{color[1]:02x}{color[2]:02x}")
+        print(f"Color fijado a {color[0]:02x}{color[1]:02x}{color[2]:02x}.")
+
+    elif cmd == "cycle":
+        idxfile = _path("cycleidx")
+        try:
+            with open(idxfile) as fh:
+                idx = int(fh.read().strip())
+        except (OSError, ValueError):
+            idx = -1
+        idx = (idx + 1) % len(CYCLE)
+        name, hexc = CYCLE[idx]
+        color = parse_color(hexc)
+        fd = open_dev(); host_control(fd)
+        set_color(fd, *color, bright_intensity()); os.close(fd)
+        with open(idxfile, "w") as fh:
+            fh.write(str(idx))
+        save_state(f"on {hexc}")
+        print(f"Color: {name} ({hexc})")
+
+    elif cmd == "bright":
+        if not args:
+            sys.exit("Falta el porcentaje. Ej: kbd-light bright 50 (o +10 / -10)")
+        tok = args[0]
+        try:
+            n = int(tok)
+        except ValueError:
+            sys.exit("El brillo debe ser 0-100, o relativo +N / -N.")
+        pct = read_bright() + n if tok[0] in "+-" else n
+        pct = max(0, min(100, pct))
+        st = read_state().split()
+        color = parse_color(st[1]) if len(st) > 1 and st[0] == "on" else (255, 255, 255)
+        fd = open_dev(); host_control(fd)
+        set_color(fd, *color, int(pct * 255 / 100)); os.close(fd)
+        save_bright(pct)
+        print(f"Brillo al {pct}%.")
+
+    elif cmd == "breathe":
+        color = args[0] if args else "white"
+        speed = args[1] if len(args) > 1 else "5"
+        spawn_animation(["breathe", color, speed])
+        save_state(f"breathe {color} {speed}")
+        print(f"Efecto respiracion ({color}, vel {speed}).")
+
+    elif cmd == "rainbow":
+        speed = args[0] if args else "5"
+        spawn_animation(["rainbow", speed])
+        save_state(f"rainbow {speed}")
+        print(f"Efecto arcoiris (vel {speed}).")
+
+    elif cmd == "reactive":
+        color = args[0] if args else "white"
+        speed = args[1] if len(args) > 1 else "5"
+        spawn_animation(["reactive", color, speed])
+        save_state(f"reactive {color} {speed}")
+        print(f"Efecto reactivo ({color}, vel {speed}).")
+
+    else:
+        print(f"Comando desconocido: {cmd}\n")
+        usage()
+
+
+if __name__ == "__main__":
+    main()

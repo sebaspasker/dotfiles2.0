@@ -1,0 +1,14 @@
+/* Azul Día — azul oscuro, sol blanco cálido.
+   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css).
+   Nombres heredados de NETRUNNER: neon_cyan = neón principal, neon_magenta = luz (luna/sol),
+   neon_lime = estado correcto. */
+@define-color bg           #0B1628;
+@define-color panel        #13243F;
+@define-color cyber_panel  #0E1B31;
+@define-color fg           #E8F2FF;
+@define-color fg_dim       #86A3C4;
+@define-color accent       #5AA8E6;
+@define-color urgent       #FFA53A;
+@define-color neon_cyan    #5BC0FF;
+@define-color neon_magenta #FFEEB8;
+@define-color neon_lime    #9BE7FF;

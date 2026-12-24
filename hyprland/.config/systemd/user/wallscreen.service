@@ -1,0 +1,15 @@
+[Unit]
+Description=Dynamic wallscreen compositor
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+ConditionFileIsExecutable=%h/Proyectos/dynamic_wallscreen/target/release/wallscreen
+
+[Service]
+Type=simple
+ExecStart=%h/Proyectos/dynamic_wallscreen/target/release/wallscreen
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

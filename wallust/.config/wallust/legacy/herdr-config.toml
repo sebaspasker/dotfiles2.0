@@ -1,0 +1,21 @@
+onboarding = false
+[theme]
+name = "gruvbox"
+auto_switch = false
+
+[ui.sound]
+enabled = true
+
+[ui.toast]
+delivery = "system"
+
+[ui]
+# El scrollbar de herdr se dibuja encima de la última columna del panel, que
+# omp también usa (bordes y barra de estado): parpadeaba el borde derecho.
+# omp ya tiene su propio scroll.
+pane_scrollbars = false
+show_agent_labels_on_pane_borders = true
+
+agent_panel_sort = "spaces"
+[experimental]
+pane_history = true

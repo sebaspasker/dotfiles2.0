@@ -3,13 +3,15 @@
 Entorno completo: **Hyprland** + **Waybar** + **Foot** + **Fish** + **Vim** + **Wallust**.  
 Probado en Arch Linux / CachyOS. En otras distros solo cambia el gestor de paquetes.
 
+Mapa técnico y mantenimiento: [`DOCS/ENTORNO-HYPRLAND.md`](DOCS/ENTORNO-HYPRLAND.md).
+
 ---
 
 ## 1. Paquetes necesarios
 
 ### Core del escritorio
 ```bash
-sudo pacman -S hyprland hyprpaper hypridle hyprlock hyprsunset \
+sudo pacman -S hyprland hyprpaper hypridle hyprlock hyprsunset hyprpm \
                hyprutils xdg-desktop-portal-hyprland \
                qt6-wayland qt5-wayland
 ```
@@ -19,6 +21,15 @@ sudo pacman -S hyprland hyprpaper hypridle hyprlock hyprsunset \
 sudo pacman -S hyprpolkitagent hyprlock
 ```
 
+### Vista general Hyprexpo
+```bash
+hyprpm update
+hyprpm add https://github.com/sandwichfarm/hyprexpo
+hyprpm enable hyprexpo
+```
+
+Reinicia la sesión de Hyprland después de compilar o actualizar el plugin.
+
 ### Terminal y shell
 ```bash
 sudo pacman -S foot fish starship zoxide fzf bat ripgrep tmux xclip
@@ -26,7 +37,7 @@ sudo pacman -S foot fish starship zoxide fzf bat ripgrep tmux xclip
 
 ### Lanzador y barra
 ```bash
-sudo pacman -S fuzzel waybar
+sudo pacman -S fuzzel waybar cliphist wl-clipboard
 ```
 
 ### Gestor de archivos
@@ -158,38 +169,36 @@ grep fish /etc/shells || echo /usr/bin/fish | sudo tee -a /etc/shells
 chsh -s $(which fish)
 ```
 
-### 4.3 Configurar monitores
-Edita `~/.config/hypr/hyprland.conf` y ajusta la sección `### MONITORS ###`
-según los nombres y resoluciones de tus monitores:
+### 4.3 Configurar monitores y perfiles
 
-```bash
-hyprctl monitors    # lista los monitores y sus nombres
+La configuración activa de Hyprland 0.57+ es Lua:
+
+```text
+~/.config/hypr/hyprland.lua
 ```
 
-Haz lo mismo en `~/.config/hypr/hyprpaper.conf` para asignar el wallpaper
-a cada monitor por su nombre.
+Comprueba los nombres y descripciones disponibles con:
 
-El script `ws-local.sh` asigna workspaces por monitor; si tienes diferente
-número o nombres de monitores, edita también la sección `workspace = ...`
-y el `case` dentro del script.
-
-### 4.4 Configurar el workspace por monitor en ws-local.sh
-`~/.config/hypr/ws-local.sh` tiene un `case` con los nombres de monitor:
 ```bash
-case "$focused_monitor" in
-"eDP-1")   base=0 ;;
-"HDMI-A-1") base=10 ;;
-"DVI-I-1") base=20 ;;
+hyprctl monitors all
 ```
-Ajústalo a tus monitores reales.
 
-### 4.5 Activar servicios de audio y red
+Actualiza en `hyprland.lua` y `~/.config/scripts/desktop-profile` los selectores,
+modos, posiciones y escalas. El BenQ vertical se selecciona por descripción
+porque su nombre `DP-*` puede cambiar entre arranques.
+
+Los espacios se calculan directamente en `hyprland.lua`; `ws-local.sh` y
+`hyprland.conf` ya no son la fuente de verdad. La topología, los perfiles y
+la recuperación de pantallas están documentados en
+[`DOCS/ENTORNO-HYPRLAND.md`](DOCS/ENTORNO-HYPRLAND.md).
+
+### 4.4 Activar servicios de audio y red
 ```bash
 systemctl --user enable --now pipewire pipewire-pulse wireplumber
 sudo systemctl enable --now NetworkManager bluetooth
 ```
 
-### 4.6 Plugins de fish (si el instalador falló)
+### 4.5 Plugins de fish (si el instalador falló)
 ```bash
 # Instalar fisher manualmente
 fish -c "curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher"
@@ -228,6 +237,11 @@ sudo systemctl enable sddm
 | `ALT+SHIFT+Z` | Bloquear pantalla (hyprlock) |
 | `ALT+SHIFT+X` | Captura de pantalla parcial |
 | `ALT+SHIFT+R` | pavucontrol |
+| `ALT+SHIFT+V` | Historial del portapapeles |
+| `ALT+Tab` | Vista general Hyprexpo |
+| `ALT+CTRL+1` | Perfil portátil: eDP y ahorro |
+| `ALT+CTRL+2` | Perfil escritorio: tres pantallas y equilibrado |
+| `ALT+CTRL+3` | Perfil juego: HDMI + eDP, rendimiento y VRR |
 | `ALT+SHIFT+T` | blueman-manager |
 | `ALT+V` | Toggle float |
 | `ALT+1..0` | Workspace local del monitor |

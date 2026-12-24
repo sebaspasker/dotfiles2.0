@@ -1,0 +1,14 @@
+#!/bin/bash
+# wallscreen - abre la TUI de control del fondo animado (efecto, temas, tamaño de píxel…).
+# El fondo en sí lo arranca systemd (wallscreen.service); este comando no lanza otro.
+# Se ejecuta con exec para que el proceso se llame wallscreen-tui y no se confunda con el daemon.
+set -euo pipefail
+
+WALLSCREEN_TUI_BIN="${WALLSCREEN_TUI_BIN:-$HOME/Proyectos/dynamic_wallscreen/target/release/wallscreen-tui}"
+
+if [[ ! -x "$WALLSCREEN_TUI_BIN" ]]; then
+    echo "No encuentro la TUI de wallscreen: $WALLSCREEN_TUI_BIN" >&2
+    echo "Compílala con: cd ~/Proyectos/dynamic_wallscreen && cargo build --release" >&2
+    exit 1
+fi
+exec "$WALLSCREEN_TUI_BIN" "$@"

@@ -1,0 +1,903 @@
+@define-color bg #0A0A0F;
+@define-color fg #F5F1E7;
+@define-color panel #1D1D1C;
+@define-color accent #59A2BF;
+@define-color urgent #C49E59;
+@define-color fg_dim #8B8B8A;
+@define-color neon_cyan #00F5FF;
+@define-color neon_magenta #FF2DF7;
+@define-color neon_lime #A8FF3E;
+@define-color cyber_panel #0D0D1A;
+
+/* ── Startup: every module fades in from nothing ─────────── */
+@keyframes module-boot {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Ambient: clock's living glow ────────────────────────── */
+@keyframes clock-breathe {
+  from {
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.20), 0 0 0px alpha(@neon_cyan, 0.0);
+  }
+  to {
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.50), 0 0 22px alpha(@neon_cyan, 0.26), 0 0 10px alpha(@neon_cyan, 0.14);
+  }
+}
+
+/* ── State indicator: cyan/magenta breathing ─────────────── */
+@keyframes cyber-pulse {
+  from {
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.34), 0 0 10px alpha(@neon_cyan, 0.16), 0 0 0 alpha(@neon_magenta, 0.0);
+  }
+  to {
+    box-shadow: inset 0 -1px alpha(@neon_magenta, 0.60), 0 0 26px alpha(@neon_cyan, 0.38), 0 0 14px alpha(@neon_magenta, 0.22);
+  }
+}
+
+/* ── Urgent: amber alarm for critical states ─────────────── */
+@keyframes urgent-pulse {
+  from {
+    box-shadow: inset 0 -1px alpha(@urgent, 0.36), 0 0 6px alpha(@urgent, 0.18);
+  }
+  to {
+    box-shadow: inset 0 -1px alpha(@urgent, 0.74), 0 0 22px alpha(@urgent, 0.46), 0 0 10px alpha(@urgent, 0.28);
+  }
+}
+
+/* ── Delight: workspace activation burst ─────────────────── */
+@keyframes workspace-flash {
+  from {
+    background: alpha(@neon_cyan, 0.62);
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.92), 0 0 34px alpha(@neon_cyan, 0.56), 0 0 18px alpha(@neon_magenta, 0.36);
+    text-shadow: 0 0 20px alpha(@neon_cyan, 1.0), 0 0 8px alpha(@neon_magenta, 0.60);
+  }
+  to {
+    background: alpha(@neon_cyan, 0.34);
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.34), 0 0 10px alpha(@neon_cyan, 0.16), 0 0 0 alpha(@neon_magenta, 0.0);
+    text-shadow: 0 0 10px alpha(@neon_cyan, 0.90), 0 0 18px alpha(@neon_magenta, 0.42);
+  }
+}
+
+/* ── Delight: VPN connection confirmation burst ───────────── */
+@keyframes vpn-connect {
+  from {
+    background: alpha(@neon_lime, 0.48);
+    box-shadow: inset 0 -1px alpha(@neon_lime, 0.92), 0 0 34px alpha(@neon_lime, 0.52), 0 0 18px alpha(@neon_cyan, 0.36);
+    border-color: alpha(@neon_lime, 0.84);
+  }
+  to {
+    background: alpha(@neon_cyan, 0.18);
+    box-shadow: inset 0 -1px alpha(@neon_lime, 0.40), 0 0 16px alpha(@neon_cyan, 0.18), 0 0 8px alpha(@neon_lime, 0.14);
+    border-color: alpha(@neon_lime, 0.44);
+  }
+}
+
+/* ── Delight: workspace hover wake-up flash ──────────────── */
+@keyframes hover-wake {
+  from {
+    text-shadow: 0 0 18px alpha(@neon_cyan, 1.0), 0 0 8px alpha(@neon_cyan, 0.60);
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.68), 0 0 20px alpha(@neon_cyan, 0.32);
+  }
+  to {
+    text-shadow: 0 0 8px alpha(@neon_cyan, 0.64);
+    box-shadow: inset 0 -1px alpha(@neon_cyan, 0.50), 0 0 14px alpha(@neon_cyan, 0.20);
+  }
+}
+
+
+* {
+  border: none;
+  box-shadow: none;
+  background-image: none;
+  transition:
+    background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    color           150ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color    150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow      200ms cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow     200ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin          95ms ease-out,
+    padding         95ms ease-out,
+    letter-spacing  95ms ease-out;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+
+  font-family: JetBrainsMono Nerd Font, Noto Color Emoji;
+  font-size: 11px;
+}
+
+window#waybar {
+  background: transparent;
+  color: @fg;
+  min-height: 0;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+tooltip {
+  background: alpha(@panel, 0.96);
+  border: 1px solid alpha(@accent, 0.28);
+  border-radius: 12px;
+}
+
+tooltip label {
+  color: @fg;
+  padding: 6px 8px;
+}
+
+#clock,
+#custom-ai-launcher,
+#custom-hyprlayout,
+#workspaces,
+#window,
+#custom-vpn,
+#network,
+#pulseaudio,
+#backlight,
+#battery,
+#custom-chargerate,
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram,
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher,
+#tray {
+  margin: 4px 0;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: alpha(@cyber_panel, 0.86);
+  color: alpha(@fg, 0.96);
+  border: 1px solid alpha(@neon_cyan, 0.18);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.12), 0 0 0 1px alpha(@neon_magenta, 0.02);
+  animation: module-boot 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Interactive tier: visibly distinct from status modules */
+#custom-ai-launcher,
+#custom-hyprlayout,
+#workspaces {
+  background: alpha(@cyber_panel, 0.94);
+  border-color: alpha(@neon_cyan, 0.44);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.24), 0 0 8px alpha(@neon_cyan, 0.07);
+}
+
+#custom-ai-launcher,
+#custom-hyprlayout {
+  color: @fg;
+  font-weight: 700;
+}
+
+#window,
+#tray,
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher {
+  color: alpha(@fg_dim, 0.92);
+  border-color: alpha(@fg, 0.06);
+}
+
+/* Status tier: quieter border so interactive/clock tier reads first */
+#custom-vpn,
+#network,
+#pulseaudio,
+#backlight,
+#battery,
+#custom-chargerate,
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram {
+  background: alpha(@panel, 0.76);
+  border-color: alpha(@neon_cyan, 0.08);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.06);
+}
+/* Percent modules keep a stable footprint as values change. */
+#pulseaudio,
+#backlight,
+#battery,
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram {
+  min-width: 42px;
+}
+
+
+#clock:hover,
+#custom-ai-launcher:hover,
+#custom-hyprlayout:hover,
+#workspaces:hover,
+#window:hover,
+#custom-vpn:hover,
+#network:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#battery:hover,
+#custom-chargerate:hover,
+#temperature:hover,
+#cpu:hover,
+#memory:hover,
+#custom-gpu:hover,
+#custom-vram:hover,
+#custom-spotify-launcher:hover,
+#custom-pacman-launcher:hover,
+#custom-bluetooth-launcher:hover,
+#tray:hover {
+  background: alpha(@cyber_panel, 0.98);
+  border-color: alpha(@neon_magenta, 0.36);
+  color: @fg;
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.34), 0 0 12px alpha(@neon_cyan, 0.18), 0 0 6px alpha(@neon_magenta, 0.12);
+  text-shadow: 0 0 8px alpha(@neon_cyan, 0.56);
+}
+
+#custom-vpn,
+#pulseaudio,
+#temperature,
+#custom-spotify-launcher,
+#tray {
+  margin-left: 8px;
+}
+
+#workspaces {
+  padding: 2px 5px;
+}
+
+#workspaces button {
+  background: transparent;
+  background-image: none;
+  box-shadow: none;
+  border-image: none;
+  color: alpha(@fg_dim, 0.78);
+  padding: 2px 8px;
+  margin: 0 2px;
+  border-radius: 6px;
+  min-height: 0;
+  border: 1px solid transparent;
+  min-width: 18px;
+  box-shadow: inset 0 -1px transparent;
+}
+
+/* Delight: micro-flash on first hover contact */
+#workspaces button:hover {
+  background: alpha(@neon_cyan, 0.18);
+  color: @fg;
+  border-color: alpha(@neon_cyan, 0.44);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.50), 0 0 14px alpha(@neon_cyan, 0.20);
+  text-shadow: 0 0 8px alpha(@neon_cyan, 0.64);
+  animation: hover-wake 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Delight: activation burst → steady pulse */
+#workspaces button.active {
+  background: alpha(@neon_cyan, 0.34);
+  color: @neon_cyan;
+  border-color: alpha(@neon_magenta, 0.76);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.54), 0 0 20px alpha(@neon_cyan, 0.30), 0 0 12px alpha(@neon_magenta, 0.22);
+  text-shadow: 0 0 10px alpha(@neon_cyan, 0.90), 0 0 18px alpha(@neon_magenta, 0.42);
+  font-weight: 700;
+  animation:
+    workspace-flash 420ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    cyber-pulse     2.2s  ease-in-out infinite alternate 420ms;
+}
+
+/* Urgent workspaces demand attention — fast amber alarm */
+#workspaces button.urgent {
+  background: alpha(@urgent, 0.28);
+  color: @fg;
+  border-color: alpha(@urgent, 0.48);
+  animation: urgent-pulse 0.8s ease-in-out infinite alternate;
+}
+
+#window {
+  padding-left: 12px;
+  padding-right: 12px;
+  color: alpha(@fg, 0.76);
+}
+
+/* Clock: dominant centerpiece of the bar */
+#clock {
+  padding-left: 24px;
+  padding-right: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: alpha(@panel, 0.96);
+  border-color: alpha(@neon_cyan, 0.52);
+  border-radius: 12px;
+  animation:
+    module-boot   520ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    clock-breathe 4s   ease-in-out infinite alternate 520ms;
+}
+
+#custom-hyprlayout {
+  padding-left: 9px;
+  padding-right: 9px;
+  font-size: 10px;
+  letter-spacing: 0.01em;
+}
+
+#custom-hyprlayout.master,
+#custom-hyprlayout.custom {
+  border-color: alpha(@accent, 0.38);
+}
+
+#custom-hyprlayout.dwindle,
+#custom-hyprlayout.scrolling,
+#custom-hyprlayout.monocle {
+  color: alpha(@fg, 0.84);
+  border-color: alpha(@accent, 0.22);
+}
+
+#custom-hyprlayout.unknown {
+  color: alpha(@fg_dim, 0.72);
+  border-color: alpha(@fg_dim, 0.16);
+  background: alpha(@panel, 0.74);
+}
+
+#group-media,
+#media {
+  background: transparent;
+  border: none;
+  margin: 4px 0;
+  padding: 0;
+}
+
+#custom-media-prev,
+#custom-media-control,
+#custom-media-next,
+#custom-media-info {
+  background: alpha(@panel, 0.86);
+  margin: 0;
+  padding-top: 3px;
+  padding-bottom: 3px;
+  border-top: 1px solid alpha(@neon_cyan, 0.12);
+  border-bottom: 1px solid alpha(@neon_cyan, 0.12);
+}
+
+#custom-media-prev {
+  padding-left: 10px;
+  padding-right: 7px;
+  color: alpha(@fg_dim, 0.9);
+  border-left: 1px solid alpha(@neon_cyan, 0.12);
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+}
+
+#custom-media-control {
+  padding-left: 7px;
+  padding-right: 7px;
+  border-left: 1px solid alpha(@neon_cyan, 0.06);
+}
+
+#custom-media-next {
+  padding-left: 7px;
+  padding-right: 8px;
+  color: alpha(@fg_dim, 0.9);
+  border-left: 1px solid alpha(@neon_cyan, 0.06);
+}
+
+#custom-media-info {
+  min-width: 72px;
+  padding-left: 10px;
+  padding-right: 12px;
+  color: alpha(@fg, 0.92);
+  border-left: 1px solid alpha(@neon_cyan, 0.06);
+  border-right: 1px solid alpha(@neon_cyan, 0.12);
+  border-top-right-radius: 7px;
+  border-bottom-right-radius: 7px;
+}
+
+#custom-media-prev:hover,
+#custom-media-control:hover,
+#custom-media-next:hover,
+#custom-media-info:hover {
+  background: alpha(@neon_cyan, 0.10);
+}
+
+#custom-media-control.playing {
+  background: alpha(@neon_cyan, 0.14);
+  color: @fg;
+}
+
+#custom-media-control.paused {
+  color: alpha(@fg_dim, 0.82);
+}
+
+#custom-media-info.fallback {
+  color: alpha(@fg_dim, 0.82);
+  border-left: 1px solid alpha(@neon_cyan, 0.12);
+  border-top-left-radius: 7px;
+  border-bottom-left-radius: 7px;
+}
+
+#custom-media-info.playing {
+  color: alpha(@fg, 0.95);
+}
+
+#tray {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+#tray * {
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+
+/* Delight: VPN connect burst → steady lime/cyan pulse */
+#custom-vpn.connected {
+  background: alpha(@neon_cyan, 0.18);
+  border-color: alpha(@neon_lime, 0.44);
+  color: @fg;
+  box-shadow: inset 0 -1px alpha(@neon_lime, 0.40), 0 0 12px alpha(@neon_cyan, 0.14), 0 0 6px alpha(@neon_lime, 0.10);
+  animation: vpn-connect 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#custom-vpn.disconnected,
+#network.disconnected,
+#pulseaudio.muted {
+  color: alpha(@fg_dim, 0.7);
+}
+
+/* Warning: slow cyber-pulse — passive heads-up */
+#battery.warning {
+  background: alpha(@accent, 0.14);
+  animation: cyber-pulse 3.8s ease-in-out infinite alternate;
+}
+
+#temperature.critical,
+#battery.critical,
+#custom-chargerate {
+  color: alpha(@fg, 0.92);
+}
+
+/* Critical: fast amber pulse — urgent alarm */
+#temperature.critical,
+#battery.critical {
+  background: alpha(@urgent, 0.28);
+  border-color: alpha(@urgent, 0.38);
+  animation: urgent-pulse 1.1s ease-in-out infinite alternate;
+}
+
+#custom-media-prev.hidden,
+#custom-media-control.hidden,
+#custom-media-next.hidden,
+#custom-media-info.hidden,
+#custom-gpu.hidden,
+#custom-vram.hidden {
+  background: transparent;
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* ── eDP-2: scale 1.60 — reduce physical bar height ── */
+window#waybar.eDP-2 #clock,
+window#waybar.eDP-2 #custom-ai-launcher,
+window#waybar.eDP-2 #custom-hyprlayout,
+window#waybar.eDP-2 #workspaces,
+window#waybar.eDP-2 #window,
+window#waybar.eDP-2 #custom-vpn,
+window#waybar.eDP-2 #network,
+window#waybar.eDP-2 #pulseaudio,
+window#waybar.eDP-2 #backlight,
+window#waybar.eDP-2 #battery,
+window#waybar.eDP-2 #custom-chargerate,
+window#waybar.eDP-2 #temperature,
+window#waybar.eDP-2 #cpu,
+window#waybar.eDP-2 #memory,
+window#waybar.eDP-2 #custom-gpu,
+window#waybar.eDP-2 #custom-vram,
+window#waybar.eDP-2 #custom-spotify-launcher,
+window#waybar.eDP-2 #custom-pacman-launcher,
+window#waybar.eDP-2 #custom-bluetooth-launcher,
+window#waybar.eDP-2 #tray {
+  margin: 2px 0;
+  padding: 2px 8px;
+}
+
+window#waybar.eDP-2 #custom-vpn,
+window#waybar.eDP-2 #backlight,
+window#waybar.eDP-2 #temperature,
+window#waybar.eDP-2 #custom-spotify-launcher,
+window#waybar.eDP-2 #tray {
+  margin-left: 4px;
+}
+
+window#waybar.eDP-2 #workspaces {
+  padding: 2px 4px;
+}
+
+window#waybar.eDP-2 #workspaces button {
+  padding: 1px 6px;
+}
+
+window#waybar.eDP-2 #window {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* Clock keeps wider padding on eDP-2 for identity; vertical is compact */
+window#waybar.eDP-2 #clock {
+  padding-left: 16px;
+  padding-right: 16px;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  font-size: 12px;
+}
+
+window#waybar.eDP-2 #custom-hyprlayout {
+  padding-left: 7px;
+  padding-right: 7px;
+}
+
+window#waybar.eDP-2 #group-media,
+window#waybar.eDP-2 #media {
+  margin: 2px 0;
+}
+
+window#waybar.eDP-2 #custom-media-prev,
+window#waybar.eDP-2 #custom-media-control,
+window#waybar.eDP-2 #custom-media-next,
+window#waybar.eDP-2 #custom-media-info {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* ── DP-10: portrait 1080px wide — compact + slim ──── */
+window#waybar.DP-10 * {
+  font-size: 10px;
+}
+
+window#waybar.DP-10 #clock,
+window#waybar.DP-10 #custom-ai-launcher,
+window#waybar.DP-10 #custom-hyprlayout,
+window#waybar.DP-10 #workspaces,
+window#waybar.DP-10 #window,
+window#waybar.DP-10 #custom-vpn,
+window#waybar.DP-10 #network,
+window#waybar.DP-10 #pulseaudio,
+window#waybar.DP-10 #backlight,
+window#waybar.DP-10 #battery,
+window#waybar.DP-10 #custom-chargerate,
+window#waybar.DP-10 #temperature,
+window#waybar.DP-10 #cpu,
+window#waybar.DP-10 #memory,
+window#waybar.DP-10 #custom-gpu,
+window#waybar.DP-10 #custom-vram,
+window#waybar.DP-10 #custom-spotify-launcher,
+window#waybar.DP-10 #custom-pacman-launcher,
+window#waybar.DP-10 #custom-bluetooth-launcher,
+window#waybar.DP-10 #tray {
+  margin: 2px 0;
+  padding: 2px 5px;
+}
+
+window#waybar.eDP-2 #custom-vpn,
+window#waybar.eDP-2 #pulseaudio,
+window#waybar.eDP-2 #temperature,
+window#waybar.eDP-2 #custom-spotify-launcher,
+window#waybar.eDP-2 #tray,
+window#waybar.DP-10 #custom-vpn,
+window#waybar.DP-10 #pulseaudio,
+window#waybar.DP-10 #temperature,
+window#waybar.DP-10 #custom-spotify-launcher,
+window#waybar.DP-10 #tray {
+  margin-left: 4px;
+}
+
+window#waybar.DP-10 #workspaces {
+  padding: 2px 3px;
+}
+
+window#waybar.DP-10 #workspaces button {
+  padding: 1px 5px;
+  margin: 0 1px;
+}
+
+window#waybar.DP-10 #window {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+window#waybar.DP-10 #clock {
+  padding-left: 10px;
+  padding-right: 10px;
+  font-size: 11px;
+}
+
+window#waybar.DP-10 #custom-hyprlayout {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+window#waybar.DP-10 #pulseaudio,
+window#waybar.DP-10 #battery,
+window#waybar.DP-10 #temperature,
+window#waybar.DP-10 #cpu,
+window#waybar.DP-10 #memory {
+  min-width: 34px;
+}
+
+window#waybar.DP-11 #pulseaudio,
+window#waybar.DP-11 #battery,
+window#waybar.DP-11 #temperature,
+window#waybar.DP-11 #cpu,
+window#waybar.DP-11 #memory {
+  min-width: 34px;
+}
+
+/* ── DP-11: compact sibling of DP-10 ───────────────── */
+window#waybar.DP-11 * {
+  font-size: 10px;
+}
+
+window#waybar.DP-11 #clock,
+window#waybar.DP-11 #custom-ai-launcher,
+window#waybar.DP-11 #custom-hyprlayout,
+window#waybar.DP-11 #workspaces,
+window#waybar.DP-11 #window,
+window#waybar.DP-11 #custom-vpn,
+window#waybar.DP-11 #network,
+window#waybar.DP-11 #pulseaudio,
+window#waybar.DP-11 #backlight,
+window#waybar.DP-11 #battery,
+window#waybar.DP-11 #custom-chargerate,
+window#waybar.DP-11 #temperature,
+window#waybar.DP-11 #cpu,
+window#waybar.DP-11 #memory,
+window#waybar.DP-11 #custom-gpu,
+window#waybar.DP-11 #custom-vram,
+window#waybar.DP-11 #custom-spotify-launcher,
+window#waybar.DP-11 #custom-pacman-launcher,
+window#waybar.DP-11 #custom-bluetooth-launcher,
+window#waybar.DP-11 #tray {
+  margin: 2px 0;
+  padding: 2px 5px;
+}
+
+window#waybar.DP-11 #custom-vpn,
+window#waybar.DP-11 #pulseaudio,
+window#waybar.DP-11 #temperature,
+window#waybar.DP-11 #custom-spotify-launcher,
+window#waybar.DP-11 #tray {
+  margin-left: 4px;
+}
+
+window#waybar.DP-11 #workspaces {
+  padding: 2px 3px;
+}
+
+window#waybar.DP-11 #workspaces button {
+  padding: 1px 5px;
+  margin: 0 1px;
+}
+
+window#waybar.DP-11 #window {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+window#waybar.DP-11 #clock {
+  padding-left: 10px;
+  padding-right: 10px;
+  font-size: 11px;
+}
+
+window#waybar.DP-11 #custom-hyprlayout {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+
+window#waybar.DP-10 #group-media,
+window#waybar.DP-10 #media {
+  margin: 2px 0;
+}
+
+window#waybar.DP-10 #custom-media-prev,
+window#waybar.DP-10 #custom-media-control,
+window#waybar.DP-10 #custom-media-next,
+window#waybar.DP-10 #custom-media-info {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+window#waybar.DP-10 #custom-media-prev {
+  padding-left: 6px;
+  padding-right: 4px;
+}
+
+window#waybar.DP-10 #custom-media-control {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+window#waybar.DP-10 #custom-media-next {
+  padding-left: 4px;
+  padding-right: 5px;
+}
+
+window#waybar.DP-10 #custom-media-info {
+  min-width: 55px;
+  padding-left: 6px;
+  padding-right: 7px;
+}
+
+/* Click feedback: CSS-only, no extra scripts. */
+#custom-ai-launcher:active,
+#custom-hyprlayout:active,
+#custom-vpn:active,
+#network:active,
+#pulseaudio:active,
+#backlight:active,
+#battery:active,
+#temperature:active,
+#cpu:active,
+#memory:active,
+#custom-gpu:active,
+#custom-vram:active,
+#custom-spotify-launcher:active,
+#custom-pacman-launcher:active,
+#custom-bluetooth-launcher:active,
+#custom-media-prev:active,
+#custom-media-control:active,
+#custom-media-next:active,
+#tray:active,
+#workspaces button:active {
+  margin-top: 4px;
+  margin-bottom: 0;
+  padding-left: 12px;
+  padding-right: 12px;
+  letter-spacing: 0.05em;
+  background: alpha(@neon_magenta, 0.22);
+  border-color: alpha(@neon_cyan, 0.70);
+  box-shadow: inset 0 1px alpha(@bg, 0.60), 0 0 24px alpha(@neon_cyan, 0.28), 0 0 14px alpha(@neon_magenta, 0.26);
+  text-shadow: 0 0 12px alpha(@neon_cyan, 0.82), 0 0 16px alpha(@neon_magenta, 0.50);
+}
+
+window#waybar.eDP-2 #custom-hyprlayout:active,
+window#waybar.eDP-2 #custom-vpn:active,
+window#waybar.eDP-2 #network:active,
+window#waybar.eDP-2 #pulseaudio:active,
+window#waybar.eDP-2 #battery:active,
+window#waybar.eDP-2 #workspaces button:active,
+window#waybar.DP-10 #custom-hyprlayout:active,
+window#waybar.DP-10 #custom-vpn:active,
+window#waybar.DP-10 #network:active,
+window#waybar.DP-10 #pulseaudio:active,
+window#waybar.DP-10 #battery:active,
+window#waybar.DP-10 #temperature:active,
+window#waybar.DP-10 #cpu:active,
+window#waybar.DP-10 #memory:active,
+window#waybar.DP-10 #workspaces button:active,
+window#waybar.DP-11 #custom-hyprlayout:active,
+window#waybar.DP-11 #custom-vpn:active,
+window#waybar.DP-11 #network:active,
+window#waybar.DP-11 #pulseaudio:active,
+window#waybar.DP-11 #battery:active,
+window#waybar.DP-11 #temperature:active,
+window#waybar.DP-11 #cpu:active,
+window#waybar.DP-11 #memory:active,
+window#waybar.DP-11 #workspaces button:active {
+  margin-top: 4px;
+  margin-bottom: 0;
+}
+
+/* ── Claude usage: AI status pill, color-coded by % restante ── */
+#custom-claude {
+  margin: 4px 0;
+  padding: 3px 11px;
+  border-radius: 8px;
+  min-width: 46px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  background: alpha(@cyber_panel, 0.90);
+  color: @neon_cyan;
+  border: 1px solid alpha(@neon_cyan, 0.30);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.24), 0 0 8px alpha(@neon_cyan, 0.10);
+  text-shadow: 0 0 8px alpha(@neon_cyan, 0.60);
+  animation: module-boot 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Plenty left */
+#custom-claude.ok {
+  color: @neon_lime;
+  border-color: alpha(@neon_lime, 0.40);
+  box-shadow: inset 0 -1px alpha(@neon_lime, 0.34), 0 0 10px alpha(@neon_lime, 0.16);
+  text-shadow: 0 0 8px alpha(@neon_lime, 0.60);
+}
+
+/* Getting low */
+#custom-claude.warn {
+  color: @neon_cyan;
+  border-color: alpha(@neon_cyan, 0.52);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.40), 0 0 12px alpha(@neon_cyan, 0.20);
+}
+
+/* Nearly exhausted: magenta alarm breathing */
+#custom-claude.crit {
+  color: @neon_magenta;
+  border-color: alpha(@neon_magenta, 0.72);
+  box-shadow: inset 0 -1px alpha(@neon_magenta, 0.54), 0 0 16px alpha(@neon_magenta, 0.30), 0 0 8px alpha(@neon_cyan, 0.14);
+  text-shadow: 0 0 10px alpha(@neon_magenta, 0.85);
+  animation: cyber-pulse 1.6s ease-in-out infinite alternate;
+}
+
+/* Idle: no agent running -> receded, no glow ("solo se ilumina en uso") */
+#custom-claude.idle {
+  color: alpha(@fg_dim, 0.72);
+  background: alpha(@panel, 0.55);
+  border-color: alpha(@fg, 0.06);
+  box-shadow: none;
+  text-shadow: none;
+  font-weight: 400;
+}
+
+/* Cached / stale endpoint */
+#custom-claude.stale {
+  color: alpha(@fg_dim, 0.85);
+  border-color: alpha(@neon_cyan, 0.14);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.08);
+  text-shadow: none;
+}
+
+/* Auth expired / unreachable */
+#custom-claude.error {
+  color: alpha(@urgent, 0.90);
+  border-color: alpha(@urgent, 0.44);
+  box-shadow: inset 0 -1px alpha(@urgent, 0.30);
+  text-shadow: none;
+}
+
+#custom-claude:hover {
+  background: alpha(@cyber_panel, 0.98);
+  border-color: alpha(@neon_magenta, 0.40);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.34), 0 0 14px alpha(@neon_cyan, 0.20), 0 0 6px alpha(@neon_magenta, 0.14);
+}
+
+#custom-claude:active {
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+/* ── Idle inhibitor: presentation / keep-awake toggle ── */
+#idle_inhibitor {
+  margin: 4px 0;
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: alpha(@fg_dim, 0.75);
+  background: alpha(@panel, 0.55);
+  border: 1px solid alpha(@fg, 0.07);
+  box-shadow: none;
+  text-shadow: none;
+  animation: module-boot 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#idle_inhibitor.activated {
+  color: @neon_lime;
+  background: alpha(@cyber_panel, 0.92);
+  border-color: alpha(@neon_lime, 0.48);
+  box-shadow: inset 0 -1px alpha(@neon_lime, 0.34), 0 0 12px alpha(@neon_lime, 0.22);
+  text-shadow: 0 0 9px alpha(@neon_lime, 0.70);
+  font-weight: 700;
+}
+
+#idle_inhibitor:hover {
+  background: alpha(@cyber_panel, 0.98);
+  border-color: alpha(@neon_magenta, 0.40);
+  box-shadow: inset 0 -1px alpha(@neon_cyan, 0.34), 0 0 14px alpha(@neon_cyan, 0.20), 0 0 6px alpha(@neon_magenta, 0.14);
+}
+
+#idle_inhibitor:active {
+  margin-top: 6px;
+  margin-bottom: 0;
+}

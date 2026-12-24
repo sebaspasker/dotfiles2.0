@@ -1,0 +1,14 @@
+/* Azul Noche — mar marino casi negro, luna blanca.
+   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css).
+   Nombres heredados de NETRUNNER: neon_cyan = neón principal, neon_magenta = luz (luna/sol),
+   neon_lime = estado correcto. */
+@define-color bg           #02050C;
+@define-color panel        #061227;
+@define-color cyber_panel  #030914;
+@define-color fg           #DBE6F7;
+@define-color fg_dim       #6F86A8;
+@define-color accent       #2F6FD0;
+@define-color urgent       #FFA53A;
+@define-color neon_cyan    #3D8BFF;
+@define-color neon_magenta #CDD6E5;
+@define-color neon_lime    #7FD3FF;

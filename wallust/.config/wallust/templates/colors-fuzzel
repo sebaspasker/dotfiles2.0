@@ -1,22 +1,12 @@
-# colors for fuzzel application launcher
-# You can use this template by adding the following to wallust.toml:
-# fuzzel = { template = "fuzzel.ini", target = "~/.config/fuzzel/colors.ini" }
-# and add the following to your foot.ini config
-#
-# [main]
-# include=/home/USERNAME/.config/fuzzel/colors.ini
-
-
 [colors]
-background={{background}}ff
-text={{foreground}}ff
-prompt={{color0}}ff
-placeholder={{color1}}ff
-input={{color2}}ff
-match={{color3}}ff
-selection={{color4}}ff
-selection-text={{color5}}ff
-selection-match={{color6}}ff
-counter={{color7}}ff
-border={{color8}}ff
-
+background={{background | strip | lower}}ff
+text={{foreground | strip | lower}}ff
+prompt={{color8 | strip | lower}}ff
+placeholder={{color8 | strip | lower}}88
+input={{foreground | strip | lower}}ff
+match={{color3 | strip | lower}}ff
+selection={{cursor | strip | lower}}ff
+selection-text={{foreground | strip | lower}}ff
+selection-match={{color3 | strip | lower}}ff
+counter={{color8 | strip | lower}}ff
+border={{color8 | strip | lower}}ff

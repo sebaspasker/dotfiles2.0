@@ -13,8 +13,8 @@ require_cmd slurp
 require_cmd wf-recorder
 require_cmd dunstify
 
-PID_FILE="/tmp/wf-recorder.pid"
-OUT_FILE_STORE="/tmp/wf-recorder.outfile"
+PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/wf-recorder.pid"
+OUT_FILE_STORE="${XDG_RUNTIME_DIR:-/tmp}/wf-recorder.outfile"
 DUNST_ID=9271
 
 # --- Toggle: stop if already recording ---
@@ -37,7 +37,8 @@ if [[ -f "$PID_FILE" ]]; then
 fi
 
 # --- Start recording ---
-output_dir="${XDG_VIDEOS_DIR:-$HOME/Videos}/Capturas de pantalla"
+# XDG_VIDEOS_DIR vive en user-dirs.dirs (~/Vídeos) y no se exporta a la sesión: se pregunta a xdg-user-dir.
+output_dir="$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos")/Capturas de pantalla"
 mkdir -p "$output_dir"
 
 geometry="$(slurp 2>/dev/null)" || exit 0

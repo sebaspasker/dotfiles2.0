@@ -1,0 +1,795 @@
+/* ═══════════════════════════════════════════════════════════
+   NETRUNNER HUD — Waybar, pixel edition
+   Chassis = each modules-* cluster is one hard-edged slab with
+   CRT scanlines.
+   Segments = modules are transparent cells split by hairlines,
+   text carries a hard 1px pixel drop shadow under its glow.
+   Palette comes from theme.css, switched with the wallpaper sea
+   theme by ~/.config/scripts/wallscreen-theme.
+   Rollback: ~/.config/waybar/scripts/rollback-pixel.sh
+   ponytail: CSS-only redesign, config/módulos intactos.
+   ═══════════════════════════════════════════════════════════ */
+
+@import url("theme.css");
+
+/* ── Boot: segments phase in ─────────────────────────────── */
+@keyframes hud-boot {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Chassis: slow energy wash along the rail ────────────── */
+@keyframes rail-idle {
+  from {
+    box-shadow: inset 0 1px alpha(@neon_cyan, 0.10), 0 0 8px alpha(@neon_cyan, 0.05);
+  }
+  to {
+    box-shadow: inset 0 1px alpha(@neon_cyan, 0.26), 0 0 18px alpha(@neon_cyan, 0.13);
+  }
+}
+
+/* ── Clock: the reactor core ─────────────────────────────── */
+@keyframes core-breathe {
+  from {
+    text-shadow: 0 0 6px alpha(@neon_cyan, 0.40);
+    box-shadow: inset 2px 0 alpha(@neon_cyan, 0.30), inset -2px 0 alpha(@neon_cyan, 0.30);
+  }
+  to {
+    text-shadow: 0 0 14px alpha(@neon_cyan, 0.95), 0 0 24px alpha(@neon_magenta, 0.30);
+    box-shadow: inset 2px 0 alpha(@neon_cyan, 0.85), inset -2px 0 alpha(@neon_magenta, 0.70);
+  }
+}
+
+/* ── Live state: cyan/magenta duotone throb ──────────────── */
+@keyframes hud-pulse {
+  from {
+    box-shadow: inset 0 -2px alpha(@neon_cyan, 0.45);
+    text-shadow: 0 0 6px alpha(@neon_cyan, 0.50);
+  }
+  to {
+    box-shadow: inset 0 -2px alpha(@neon_magenta, 0.95), 0 0 16px alpha(@neon_cyan, 0.30);
+    text-shadow: 0 0 14px alpha(@neon_cyan, 0.95), 0 0 20px alpha(@neon_magenta, 0.45);
+  }
+}
+
+/* ── Alarm: amber strobe for critical states ─────────────── */
+@keyframes hud-alarm {
+  from {
+    background: alpha(@urgent, 0.10);
+    box-shadow: inset 0 -2px alpha(@urgent, 0.40);
+    text-shadow: 0 0 5px alpha(@urgent, 0.35);
+  }
+  to {
+    background: alpha(@urgent, 0.30);
+    box-shadow: inset 0 -2px alpha(@urgent, 1.0), 0 0 18px alpha(@urgent, 0.40);
+    text-shadow: 0 0 14px alpha(@urgent, 0.95);
+  }
+}
+
+/* ── Workspace jack-in flash ─────────────────────────────── */
+@keyframes jack-in {
+  from {
+    background: alpha(@neon_cyan, 0.85);
+    color: @bg;
+    box-shadow: 0 0 30px alpha(@neon_cyan, 0.65), inset 0 0 0 1px alpha(@neon_magenta, 0.9);
+  }
+  to {
+    background: alpha(@neon_cyan, 0.20);
+    color: @neon_cyan;
+    box-shadow: inset 0 -2px alpha(@neon_cyan, 0.80);
+  }
+}
+
+/* ── VPN handshake confirm ───────────────────────────────── */
+@keyframes link-up {
+  from {
+    background: alpha(@neon_lime, 0.42);
+    box-shadow: inset 0 -2px alpha(@neon_lime, 1.0), 0 0 26px alpha(@neon_lime, 0.45);
+  }
+  to {
+    background: alpha(@neon_lime, 0.09);
+    box-shadow: inset 0 -2px alpha(@neon_lime, 0.60);
+  }
+}
+
+* {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none;
+  outline-style: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+
+  font-family: JetBrainsMono Nerd Font, Noto Color Emoji;
+  font-size: 11px;
+
+  transition:
+    background-color 140ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    color            140ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    box-shadow       180ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    text-shadow      180ms cubic-bezier(0.2, 0.9, 0.25, 1),
+    letter-spacing    90ms ease-out,
+    padding           90ms ease-out;
+}
+
+window#waybar {
+  background: transparent;
+  color: @fg;
+}
+
+tooltip {
+  background: alpha(@cyber_panel, 0.97);
+  border: 2px solid alpha(@neon_cyan, 0.45);
+  border-radius: 0;
+  box-shadow: 3px 3px 0 alpha(@bg, 0.85), 0 0 22px alpha(@neon_cyan, 0.12);
+}
+
+tooltip label {
+  color: @fg;
+  padding: 7px 9px;
+}
+
+/* ═══ CHASSIS ══════════════════════════════════════════════
+   Each cluster is one slab: CRT scanlines over the panel
+   gradient, hairline frame, hard 2px accent rail on the
+   outward side. Modules sit inside.  */
+.modules-left,
+.modules-center,
+.modules-right {
+  margin: 4px 0;
+  padding: 0;
+  border-radius: 0;
+  background-color: alpha(@cyber_panel, 0.90);
+  background-image:
+    repeating-linear-gradient(to bottom,
+      alpha(@neon_cyan, 0.07) 0px, alpha(@neon_cyan, 0.07) 1px,
+      transparent 1px, transparent 3px),
+    linear-gradient(to right, alpha(@cyber_panel, 0.90), alpha(@panel, 0.82));
+  border-top: 1px solid alpha(@neon_cyan, 0.22);
+  border-bottom: 1px solid alpha(@neon_cyan, 0.22);
+  animation:
+    hud-boot  600ms cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    rail-idle 5s    ease-in-out infinite alternate 600ms;
+}
+
+/* Outward edges carry the solid accent rail: light colour out, neon in */
+.modules-left {
+  border-left: 2px solid alpha(@neon_magenta, 0.70);
+  border-right: 1px solid alpha(@neon_cyan, 0.25);
+}
+
+.modules-right {
+  border-right: 2px solid alpha(@neon_magenta, 0.70);
+  border-left: 1px solid alpha(@neon_cyan, 0.25);
+}
+
+.modules-center {
+  border-left: 2px solid alpha(@neon_cyan, 0.75);
+  border-right: 2px solid alpha(@neon_cyan, 0.75);
+}
+
+/* ═══ SEGMENTS ═════════════════════════════════════════════
+   Modules are cells of the slab, divided by hairlines.       */
+#clock,
+#custom-asus-profile,
+#custom-desktop-profile,
+#custom-hyprlayout,
+#custom-ai-launcher,
+#workspaces,
+#window,
+#custom-vpn,
+#custom-claude,
+#idle_inhibitor,
+#custom-hyprsunset,
+#network,
+#pulseaudio,
+#backlight,
+#battery,
+#custom-chargerate,
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram,
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher,
+#tray {
+  margin: 0;
+  padding: 3px 11px;
+  border-radius: 0;
+  background: transparent;
+  color: alpha(@fg, 0.88);
+  border-left: 1px solid alpha(@neon_cyan, 0.16);
+  box-shadow: inset 0 -2px transparent;
+  /* hard 1px pixel drop shadow; hover/state rules add their glow on top */
+  text-shadow: 1px 1px 0 alpha(@bg, 0.95);
+  animation: hud-boot 600ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+/* First cell of a cluster butts against the accent rail */
+.modules-left > :first-child,
+.modules-center > :first-child,
+.modules-right > :first-child {
+  border-left: none;
+}
+
+/* Percent readouts keep a stable footprint as digits change */
+#pulseaudio,
+#backlight,
+#battery,
+#temperature,
+#cpu,
+#memory,
+#custom-gpu,
+#custom-vram {
+  min-width: 44px;
+}
+
+/* Interactive cells read hotter than passive telemetry */
+#custom-asus-profile,
+#custom-hyprlayout,
+#custom-ai-launcher {
+  color: @fg;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 7px alpha(@neon_cyan, 0.35);
+}
+
+/* Passive telemetry recedes */
+#window,
+#tray,
+#custom-spotify-launcher,
+#custom-pacman-launcher,
+#custom-bluetooth-launcher {
+  color: alpha(@fg_dim, 0.90);
+}
+
+#window {
+  padding-left: 14px;
+  padding-right: 14px;
+  color: alpha(@fg_dim, 0.82);
+  letter-spacing: 0.04em;
+}
+
+/* Hover: the cell lights its underline rail */
+#clock:hover,
+#custom-asus-profile:hover,
+#custom-desktop-profile:hover,
+#custom-hyprlayout:hover,
+#custom-ai-launcher:hover,
+#window:hover,
+#custom-vpn:hover,
+#custom-claude:hover,
+#idle_inhibitor:hover,
+#custom-hyprsunset:hover,
+#network:hover,
+#pulseaudio:hover,
+#backlight:hover,
+#battery:hover,
+#custom-chargerate:hover,
+#temperature:hover,
+#cpu:hover,
+#memory:hover,
+#custom-gpu:hover,
+#custom-vram:hover,
+#custom-spotify-launcher:hover,
+#custom-pacman-launcher:hover,
+#custom-bluetooth-launcher:hover,
+#tray:hover {
+  background: alpha(@neon_cyan, 0.07);
+  color: @fg;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.75);
+  text-shadow: 0 0 9px alpha(@neon_cyan, 0.60);
+}
+
+/* Press: cell inverts to a solid neon block */
+#custom-asus-profile:active,
+#custom-hyprlayout:active,
+#custom-ai-launcher:active,
+#custom-vpn:active,
+#custom-claude:active,
+#idle_inhibitor:active,
+#custom-hyprsunset:active,
+#network:active,
+#pulseaudio:active,
+#backlight:active,
+#battery:active,
+#temperature:active,
+#cpu:active,
+#memory:active,
+#custom-gpu:active,
+#custom-vram:active,
+#custom-spotify-launcher:active,
+#custom-pacman-launcher:active,
+#custom-bluetooth-launcher:active,
+#custom-media-prev:active,
+#custom-media-control:active,
+#custom-media-next:active,
+#tray:active,
+#workspaces button:active {
+  background: alpha(@neon_magenta, 0.30);
+  color: @fg;
+  letter-spacing: 0.10em;
+  box-shadow: inset 0 -2px alpha(@neon_magenta, 1.0), 0 0 20px alpha(@neon_magenta, 0.28);
+  text-shadow: 0 0 12px alpha(@neon_magenta, 0.85);
+}
+
+/* ═══ WORKSPACES ═══════════════════════════════════════════ */
+#workspaces {
+  padding: 2px 4px;
+}
+
+/* Classic pixel bevel: lit top-left edge, shaded bottom-right edge */
+#workspaces button {
+  background: transparent;
+  background-image: none;
+  border-image: none;
+  border-radius: 0;
+  border-top: 1px solid alpha(@fg, 0.16);
+  border-left: 1px solid alpha(@fg, 0.16);
+  border-bottom: 1px solid alpha(@bg, 0.95);
+  border-right: 1px solid alpha(@bg, 0.95);
+  box-shadow: inset 0 -2px alpha(@fg, 0.07);
+  color: alpha(@fg_dim, 0.72);
+  text-shadow: 1px 1px 0 alpha(@bg, 0.95);
+  padding: 0 9px;
+  margin: 1px 2px;
+  min-width: 18px;
+  min-height: 0;
+  letter-spacing: 0.05em;
+}
+
+#workspaces button:hover {
+  background: alpha(@neon_cyan, 0.10);
+  color: @fg;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.70);
+  text-shadow: 0 0 8px alpha(@neon_cyan, 0.55);
+}
+
+/* Active: pressed-in pixel bevel (shading flips), solid jack-in block, then a steady duotone throb */
+#workspaces button.active {
+  background: alpha(@neon_cyan, 0.20);
+  color: @neon_cyan;
+  font-weight: 700;
+  border-top: 1px solid alpha(@bg, 0.95);
+  border-left: 1px solid alpha(@bg, 0.95);
+  border-bottom: 1px solid alpha(@neon_cyan, 0.70);
+  border-right: 1px solid alpha(@neon_cyan, 0.70);
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.80);
+  text-shadow: 1px 1px 0 alpha(@bg, 0.95), 0 0 10px alpha(@neon_cyan, 0.85);
+  animation:
+    jack-in   380ms cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    hud-pulse 2.4s  ease-in-out infinite alternate 380ms;
+}
+
+#workspaces button.urgent {
+  color: @urgent;
+  animation: hud-alarm 0.75s ease-in-out infinite alternate;
+}
+
+/* ═══ CLOCK — reactor core ═════════════════════════════════ */
+#clock {
+  padding-left: 22px;
+  padding-right: 22px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: @fg;
+  border-left: none;
+  animation:
+    hud-boot      600ms cubic-bezier(0.2, 0.9, 0.25, 1) both,
+    core-breathe  4.5s  ease-in-out infinite alternate 600ms;
+}
+
+/* ═══ LAYOUT INDICATOR ═════════════════════════════════════ */
+#custom-hyprlayout {
+  padding-left: 10px;
+  padding-right: 10px;
+  font-size: 10px;
+}
+
+#custom-hyprlayout.master,
+#custom-hyprlayout.custom {
+  color: @neon_cyan;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.55);
+}
+
+#custom-hyprlayout.dwindle,
+#custom-hyprlayout.scrolling,
+#custom-hyprlayout.monocle {
+  color: alpha(@accent, 0.95);
+  box-shadow: inset 0 -2px alpha(@accent, 0.45);
+}
+
+#custom-hyprlayout.unknown {
+  color: alpha(@fg_dim, 0.70);
+  box-shadow: inset 0 -2px alpha(@fg, 0.08);
+  text-shadow: none;
+}
+
+/* ═══ MEDIA STRIP ══════════════════════════════════════════ */
+#group-media,
+#media {
+  background: transparent;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+#custom-media-prev,
+#custom-media-control,
+#custom-media-next,
+#custom-media-info {
+  background: transparent;
+  margin: 0;
+  padding: 3px 7px;
+  color: alpha(@fg_dim, 0.90);
+  border-left: 1px solid alpha(@neon_cyan, 0.08);
+  box-shadow: inset 0 -2px transparent;
+}
+
+#custom-media-prev {
+  padding-left: 11px;
+  border-left: 1px solid alpha(@neon_cyan, 0.13);
+}
+
+#custom-media-info {
+  min-width: 74px;
+  padding-left: 9px;
+  padding-right: 13px;
+  color: alpha(@fg, 0.90);
+  letter-spacing: 0.03em;
+}
+
+#custom-media-prev:hover,
+#custom-media-control:hover,
+#custom-media-next:hover,
+#custom-media-info:hover {
+  background: alpha(@neon_cyan, 0.07);
+  color: @fg;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.70);
+}
+
+#custom-media-control.playing {
+  color: @neon_cyan;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.75);
+  text-shadow: 0 0 9px alpha(@neon_cyan, 0.60);
+}
+
+#custom-media-control.paused {
+  color: alpha(@fg_dim, 0.80);
+}
+
+#custom-media-info.fallback {
+  color: alpha(@fg_dim, 0.78);
+  border-left: 1px solid alpha(@neon_cyan, 0.13);
+}
+
+#custom-media-info.playing {
+  color: alpha(@fg, 0.95);
+}
+
+/* ═══ TRAY ═════════════════════════════════════════════════ */
+#tray {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+#tray * {
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+
+/* ═══ LINK / AUDIO / POWER STATES ══════════════════════════ */
+#custom-vpn.connected {
+  color: @neon_lime;
+  box-shadow: inset 0 -2px alpha(@neon_lime, 0.75);
+  text-shadow: 0 0 9px alpha(@neon_lime, 0.60);
+  animation: link-up 560ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+#custom-vpn.disconnected,
+#network.disconnected,
+#pulseaudio.muted {
+  color: alpha(@fg_dim, 0.62);
+  box-shadow: inset 0 -2px alpha(@fg, 0.06);
+}
+
+#battery.warning {
+  color: @urgent;
+  box-shadow: inset 0 -2px alpha(@urgent, 0.55);
+}
+
+#temperature.critical,
+#battery.critical {
+  color: @urgent;
+  font-weight: 700;
+  animation: hud-alarm 1.0s ease-in-out infinite alternate;
+}
+
+#custom-chargerate {
+  color: alpha(@neon_lime, 0.92);
+}
+
+/* Hidden cells collapse without leaving a divider seam */
+#custom-media-prev.hidden,
+#custom-media-control.hidden,
+#custom-media-next.hidden,
+#custom-media-info.hidden,
+#custom-gpu.hidden,
+#custom-vram.hidden {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* ═══ AI USAGE CELL ════════════════════════════════════════ */
+#custom-claude {
+  min-width: 48px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: @neon_cyan;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.45);
+  text-shadow: 0 0 8px alpha(@neon_cyan, 0.50);
+}
+
+#custom-claude.ok {
+  color: @neon_lime;
+  box-shadow: inset 0 -2px alpha(@neon_lime, 0.70);
+  text-shadow: 0 0 9px alpha(@neon_lime, 0.55);
+}
+
+#custom-claude.warn {
+  color: @neon_cyan;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.80);
+  text-shadow: 0 0 10px alpha(@neon_cyan, 0.65);
+}
+
+#custom-claude.crit {
+  color: @neon_magenta;
+  animation: hud-pulse 1.7s ease-in-out infinite alternate;
+}
+
+#custom-claude.idle {
+  color: alpha(@fg_dim, 0.66);
+  font-weight: 400;
+  box-shadow: inset 0 -2px alpha(@fg, 0.06);
+  text-shadow: none;
+}
+
+#custom-claude.stale {
+  color: alpha(@fg_dim, 0.82);
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.20);
+  text-shadow: none;
+}
+
+#custom-claude.error {
+  color: @urgent;
+  box-shadow: inset 0 -2px alpha(@urgent, 0.60);
+  text-shadow: none;
+}
+
+/* ═══ IDLE INHIBITOR ═══════════════════════════════════════ */
+#idle_inhibitor {
+  color: alpha(@fg_dim, 0.68);
+}
+
+#idle_inhibitor.activated {
+  color: @neon_lime;
+  font-weight: 700;
+  box-shadow: inset 0 -2px alpha(@neon_lime, 0.85);
+  text-shadow: 0 0 10px alpha(@neon_lime, 0.65);
+}
+
+/* ═══ HYPRSUNSET ═══════════════════════════════════════════ */
+#custom-hyprsunset {
+  color: alpha(@fg_dim, 0.68);
+}
+
+#custom-hyprsunset.active {
+  color: @urgent;
+  box-shadow: inset 0 -2px alpha(@urgent, 0.85);
+  text-shadow: 0 0 10px alpha(@urgent, 0.65);
+}
+
+/* ═══ ASUS PROFILE — asusctl power mode, coloured by intensity ═══ */
+#custom-asus-profile.quiet {
+  color: @neon_lime;
+  box-shadow: inset 0 -2px alpha(@neon_lime, 0.55);
+}
+
+#custom-asus-profile.balanced {
+  color: @neon_cyan;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.55);
+}
+
+#custom-asus-profile.performance {
+  color: @urgent;
+  box-shadow: inset 0 -2px alpha(@urgent, 0.85);
+  text-shadow: 1px 1px 0 alpha(@bg, 0.95), 0 0 10px alpha(@urgent, 0.65);
+}
+
+/* ═══ DESKTOP PROFILE — screen layout (Alt+Ctrl+1/2/3) ═══ */
+#custom-desktop-profile.desktop {
+  color: @neon_cyan;
+  box-shadow: inset 0 -2px alpha(@neon_cyan, 0.55);
+}
+
+#custom-desktop-profile.portable {
+  color: @neon_lime;
+  box-shadow: inset 0 -2px alpha(@neon_lime, 0.55);
+}
+
+#custom-desktop-profile.gaming {
+  color: @neon_magenta;
+  box-shadow: inset 0 -2px alpha(@neon_magenta, 0.85);
+  text-shadow: 1px 1px 0 alpha(@bg, 0.95), 0 0 10px alpha(@neon_magenta, 0.65);
+}
+
+/* ═══ eDP-2 · scale 1.60 — shorter rail ════════════════════ */
+window#waybar.eDP-2 .modules-left,
+window#waybar.eDP-2 .modules-center,
+window#waybar.eDP-2 .modules-right {
+  margin: 2px 0;
+}
+
+window#waybar.eDP-2 #custom-hyprlayout,
+window#waybar.eDP-2 #custom-ai-launcher,
+window#waybar.eDP-2 #window,
+window#waybar.eDP-2 #custom-vpn,
+window#waybar.eDP-2 #custom-claude,
+window#waybar.eDP-2 #idle_inhibitor,
+window#waybar.eDP-2 #custom-hyprsunset,
+window#waybar.eDP-2 #network,
+window#waybar.eDP-2 #pulseaudio,
+window#waybar.eDP-2 #backlight,
+window#waybar.eDP-2 #battery,
+window#waybar.eDP-2 #custom-chargerate,
+window#waybar.eDP-2 #temperature,
+window#waybar.eDP-2 #cpu,
+window#waybar.eDP-2 #memory,
+window#waybar.eDP-2 #custom-gpu,
+window#waybar.eDP-2 #custom-vram,
+window#waybar.eDP-2 #custom-spotify-launcher,
+window#waybar.eDP-2 #custom-pacman-launcher,
+window#waybar.eDP-2 #custom-bluetooth-launcher,
+window#waybar.eDP-2 #tray {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+window#waybar.eDP-2 #clock {
+  padding: 2px 15px;
+  font-size: 12px;
+}
+
+window#waybar.eDP-2 #workspaces {
+  padding: 1px 3px;
+}
+
+window#waybar.eDP-2 #workspaces button {
+  padding: 0 7px;
+}
+
+window#waybar.eDP-2 #custom-media-prev,
+window#waybar.eDP-2 #custom-media-control,
+window#waybar.eDP-2 #custom-media-next,
+window#waybar.eDP-2 #custom-media-info {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* ═══ DP-10 / DP-11 · 1080px portrait — compact rail ═══════ */
+window#waybar.DP-10 *,
+window#waybar.DP-11 * {
+  font-size: 10px;
+}
+
+window#waybar.DP-10 .modules-left,
+window#waybar.DP-10 .modules-center,
+window#waybar.DP-10 .modules-right,
+window#waybar.DP-11 .modules-left,
+window#waybar.DP-11 .modules-center,
+window#waybar.DP-11 .modules-right {
+  margin: 2px 0;
+}
+
+window#waybar.DP-10 #custom-hyprlayout,
+window#waybar.DP-10 #custom-ai-launcher,
+window#waybar.DP-10 #window,
+window#waybar.DP-10 #custom-vpn,
+window#waybar.DP-10 #custom-claude,
+window#waybar.DP-10 #idle_inhibitor,
+window#waybar.DP-10 #network,
+window#waybar.DP-10 #pulseaudio,
+window#waybar.DP-10 #backlight,
+window#waybar.DP-10 #battery,
+window#waybar.DP-10 #custom-chargerate,
+window#waybar.DP-10 #temperature,
+window#waybar.DP-10 #cpu,
+window#waybar.DP-10 #memory,
+window#waybar.DP-10 #custom-gpu,
+window#waybar.DP-10 #custom-vram,
+window#waybar.DP-10 #custom-spotify-launcher,
+window#waybar.DP-10 #custom-pacman-launcher,
+window#waybar.DP-10 #custom-bluetooth-launcher,
+window#waybar.DP-10 #tray,
+window#waybar.DP-11 #custom-hyprlayout,
+window#waybar.DP-11 #custom-ai-launcher,
+window#waybar.DP-11 #window,
+window#waybar.DP-11 #custom-vpn,
+window#waybar.DP-11 #custom-claude,
+window#waybar.DP-11 #idle_inhibitor,
+window#waybar.DP-11 #custom-hyprsunset,
+window#waybar.DP-11 #network,
+window#waybar.DP-11 #pulseaudio,
+window#waybar.DP-11 #backlight,
+window#waybar.DP-11 #battery,
+window#waybar.DP-11 #custom-chargerate,
+window#waybar.DP-11 #temperature,
+window#waybar.DP-11 #cpu,
+window#waybar.DP-11 #memory,
+window#waybar.DP-11 #custom-gpu,
+window#waybar.DP-11 #custom-vram,
+window#waybar.DP-11 #custom-spotify-launcher,
+window#waybar.DP-11 #custom-pacman-launcher,
+window#waybar.DP-11 #custom-bluetooth-launcher,
+window#waybar.DP-11 #tray {
+  padding: 2px 6px;
+}
+
+window#waybar.DP-10 #clock,
+window#waybar.DP-11 #clock {
+  padding: 2px 11px;
+  font-size: 11px;
+}
+
+window#waybar.DP-10 #workspaces,
+window#waybar.DP-11 #workspaces {
+  padding: 1px 2px;
+}
+
+window#waybar.DP-10 #workspaces button,
+window#waybar.DP-11 #workspaces button {
+  padding: 0 6px;
+  margin: 1px;
+}
+
+window#waybar.DP-10 #pulseaudio,
+window#waybar.DP-10 #battery,
+window#waybar.DP-10 #temperature,
+window#waybar.DP-10 #cpu,
+window#waybar.DP-10 #memory,
+window#waybar.DP-10 #custom-claude,
+window#waybar.DP-11 #pulseaudio,
+window#waybar.DP-11 #battery,
+window#waybar.DP-11 #temperature,
+window#waybar.DP-11 #cpu,
+window#waybar.DP-11 #memory,
+window#waybar.DP-11 #custom-claude {
+  min-width: 34px;
+}
+
+window#waybar.DP-10 #custom-media-prev,
+window#waybar.DP-10 #custom-media-control,
+window#waybar.DP-10 #custom-media-next,
+window#waybar.DP-10 #custom-media-info {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+window#waybar.DP-10 #custom-media-info {
+  min-width: 56px;
+}

@@ -1,53 +1,139 @@
+# Generado por wallust (plantilla colors-starship) — no editar starship.toml a mano.
+# Prompt clásico hacker años 80, dos líneas, sin iconos ni flechas:
+#   ┌──[sebasp@cachyos]─[~/proyecto]─[git:master ~? +39 -38]─[rs 1.100]─[✘1 ⚙2 7s]      [18:31]
+#   └─[I]>
+# Corchetes y líneas en tono tenue; los datos en los colores del tema. Los grupos vacíos
+# (git fuera de un repo, lenguajes, estado) desaparecen enteros.
+# Plantilla anterior: colors-starship.pre-theme
 scan_timeout = 300
 command_timeout = 500
-
-# Don't print a new line at the start of the prompt
 add_newline = false
 
-# Make a prompt a single line instead of two
+# (cadena literal: sin barras de continuación, la primera línea del prompt va en una sola línea)
+format = '''[┌──\[](fg:#8B8B8A)$username$hostname[\]](fg:#8B8B8A)[─\[](fg:#8B8B8A)$directory[\]](fg:#8B8B8A)([─\[](fg:#8B8B8A)$git_branch$git_status$git_metrics[\]](fg:#8B8B8A))([─\[](fg:#8B8B8A)$rust$python$nodejs$golang$c[\]](fg:#8B8B8A))$status$jobs$cmd_duration$memory_usage$battery$fill[\[](fg:#8B8B8A)$time[\]](fg:#8B8B8A)
+[└─](fg:#8B8B8A)$character'''
+
 [line_break]
 disabled = true
 
-# Replace the ">" symbol with "->"
-[character]
-vicmd_symbol = "[<<<>>>](white)"
-success_symbol = "[>>><<<](white)"	
-error_symbol = "[<<<<<<](white)"
-
-# Use custom format 
-# format = """
-# $all
-# """
-# format = """
-# [┌───────────────────>](bold green)
-# [│](bold green)$directory$rust$package
-# [└─>](bold green) """"""
-# """
-
-# Disable the package module, hiding it from the prompt completely
 [package]
 disabled = true
 
+[fill]
+symbol = ' '
+
+# ── Línea 2: modo vi entre corchetes + cursor clásico ──────────────────────────
+[character]
+success_symbol            = '[\[I\]>](bold #F5F1E7)'
+error_symbol              = '[\[I\]>](bold #BB8F40)'
+vimcmd_symbol             = '[\[N\]>](bold #82B64C)'
+vimcmd_visual_symbol      = '[\[V\]>](bold #C16698)'
+vimcmd_replace_symbol     = '[\[R\]>](bold #4094B6)'
+vimcmd_replace_one_symbol = '[\[R\]>](bold #4094B6)'
+
+# ── usuario@host ────────────────────────────────────────────────────────────────
 [username]
 show_always = true
+style_user  = 'bold #F5F1E7'
+style_root  = 'bold #BF974C'
+format      = '[$user]($style)'
 
-[time]
-disabled = false
+[hostname]
+ssh_only = false
+style    = '#AEAEAE'
+format   = '[@$hostname]($style)'
 
-[[battery.display]]  # "bold red" style when capacity is between 0% and 10%
-threshold = 10
-style = "bold red"
-
-[[battery.display]]  # "bold yellow" style when capacity is between 10% and 30%
-threshold = 30
-style = "bold yellow"
-
-[[battery.display]]  # "bold yellow" style when capacity is between 30% and 70%
-threshold = 70
-style = "bold blue"
-
+# ── Ruta ────────────────────────────────────────────────────────────────────────
 [directory]
-truncation_length = 2
-truncate_to_repo = true
+style             = 'bold #F5F1E7'
+read_only_style   = '#BF974C'
+read_only         = ' RO'
+format            = '[$path]($style)[$read_only]($read_only_style)'
+truncation_length = 3
+truncate_to_repo  = true
+truncation_symbol = '…/'
+
+# ── Git: git:rama estado +añadidas -borradas ───────────────────────────────────
+[git_branch]
+style  = 'bold #59A2BF'
+format = '[git:](fg:#AEAEAE)[$branch]($style)'
+
+[git_status]
+style      = 'bold #8BBB59'
+format     = '([ $all_status$ahead_behind]($style))'
+conflicted = '!'
+ahead      = '⇡${count}'
+behind     = '⇣${count}'
+diverged   = '⇕⇡${ahead_count}⇣${behind_count}'
+untracked  = '?'
+stashed    = '↪'
+modified   = '~'
+staged     = '+'
+renamed    = '»'
+deleted    = 'x'
+
+[git_metrics]
+disabled      = false
+added_style   = '#59B487'
+deleted_style = '#C49E59'
+format        = '( [+$added]($added_style))( [-$deleted]($deleted_style))'
+
+# ── Lenguajes del proyecto (solo cuando aplican), en abreviatura clásica ───────
+[rust]
+style  = '#C49E59'
+format = '[rs ($version)]($style)'
+
+[python]
+style  = '#8BBB59'
+format = '[py ($version)(\($virtualenv\))]($style)'
+
+[nodejs]
+style  = '#59B487'
+format = '[js ($version)]($style)'
+
+[golang]
+style  = '#59A2BF'
+format = '[go ($version)]($style)'
+
+[c]
+style  = '#6673C7'
+format = '[c ($version)]($style)'
+
+# ── Estado: error, tareas, duración, RAM y batería; cada uno en su corchete y solo cuando importa ─
+[status]
 disabled = false
-truncation_symbol = "…/"
+style    = 'bold #BF974C'
+format   = '[─\[](fg:#8B8B8A)[ERR $status]($style)[\]](fg:#8B8B8A)'
+
+[jobs]
+style  = 'bold #C16698'
+format = '[─\[](fg:#8B8B8A)[JOBS $number]($style)[\]](fg:#8B8B8A)'
+
+[cmd_duration]
+min_time = 2_000
+style    = 'italic #82B64C'
+format   = '[─\[](fg:#8B8B8A)[T+$duration]($style)[\]](fg:#8B8B8A)'
+
+[memory_usage]
+disabled  = false
+threshold = 80
+style     = '#C16698'
+format    = '[─\[](fg:#8B8B8A)[RAM ${ram_pct}]($style)[\]](fg:#8B8B8A)'
+
+[battery]
+format = '[─\[](fg:#8B8B8A)[BAT $percentage]($style)[\]](fg:#8B8B8A)'
+
+[[battery.display]]
+threshold = 15
+style     = 'bold #BF974C'
+
+[[battery.display]]
+threshold = 30
+style     = 'bold #82B64C'
+
+# ── Hora ────────────────────────────────────────────────────────────────────────
+[time]
+disabled    = false
+style       = '#AEAEAE'
+format      = '[$time]($style)'
+time_format = '%H:%M'

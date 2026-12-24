@@ -1,0 +1,14 @@
+/* Marrón Día — arena oscura, sol dorado (teclado verde).
+   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css).
+   Nombres heredados de NETRUNNER: neon_cyan = neón principal, neon_magenta = luz (luna/sol),
+   neon_lime = estado correcto. */
+@define-color bg           #1C130B;
+@define-color panel        #2B1D11;
+@define-color cyber_panel  #22170D;
+@define-color fg           #F6E9D6;
+@define-color fg_dim       #A8906F;
+@define-color accent       #D4A055;
+@define-color urgent       #FF7A3A;
+@define-color neon_cyan    #FFC14D;
+@define-color neon_magenta #7DFF6A;
+@define-color neon_lime    #B4FF3B;

@@ -1,0 +1,14 @@
+#!/bin/bash
+
+set -uo pipefail
+
+for command_name in cliphist fuzzel wl-copy; do
+  command -v "$command_name" >/dev/null 2>&1 || {
+    printf 'Falta el comando %s\n' "$command_name" >&2
+    exit 1
+  }
+done
+
+selection="$(cliphist list | fuzzel --dmenu --prompt='Portapapeles > ')" || exit 0
+[ -n "$selection" ] || exit 0
+printf '%s' "$selection" | cliphist decode | wl-copy

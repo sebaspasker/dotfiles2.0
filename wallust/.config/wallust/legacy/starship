@@ -1,0 +1,79 @@
+scan_timeout = 300
+command_timeout = 500
+add_newline = false
+
+format = """$username$directory$git_branch$git_status$fill$time$cmd_duration
+$character"""
+
+[line_break]
+disabled = true
+
+[package]
+disabled = true
+
+[fill]
+symbol = " "
+
+# ── VI mode indicator + prompt character ───────────────────────────────────────
+[character]
+success_symbol            = "[I ❯](bold #40A875)"
+error_symbol              = "[I ❯](bold #BB8F40)"
+vimcmd_symbol             = "[N ❯](bold #82B64C)"
+vimcmd_visual_symbol      = "[V ❯](bold #C16698)"
+vimcmd_replace_symbol     = "[R ❯](bold #4094B6)"
+vimcmd_replace_one_symbol = "[R ❯](bold #4094B6)"
+
+[username]
+show_always = true
+format      = "[$user](bold #737ECC) "
+
+[hostname]
+ssh_only = true
+format   = "[@$hostname](bold italic #737ECC) "
+
+[directory]
+style             = "bold #808AD1"
+format            = "[ $path]($style) "
+truncation_length = 3
+truncate_to_repo  = true
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = " "
+style  = "italic #4C9BBA"
+format = "[$symbol$branch]($style)"
+
+[git_status]
+style      = "bold #82B64C"
+format     = '([ $all_status$ahead_behind]($style) )'
+conflicted = "!"
+ahead      = "⇡${count}"
+behind     = "⇣${count}"
+diverged   = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked  = "?"
+stashed    = "↪"
+modified   = "~"
+staged     = "+"
+renamed    = "»"
+deleted    = "✘"
+
+[time]
+disabled    = false
+format      = "[ $time](italic #9D9D9C)"
+time_format = "%H:%M"
+
+[cmd_duration]
+min_time = 2_000
+format   = "[ ↺ $duration](italic #9D9D9C) "
+
+[[battery.display]]
+threshold = 10
+style     = "bold #BB8F40"
+
+[[battery.display]]
+threshold = 30
+style     = "bold #82B64C"
+
+[[battery.display]]
+threshold = 70
+style     = "#808AD1"

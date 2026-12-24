@@ -1,0 +1,18 @@
+@define-color bg #20201F;
+@define-color fg #F5F1E7;
+
+@define-color panel #1D1D1C;
+
+@define-color accent #59A2BF;
+@define-color urgent #C49E59;
+
+@define-color fg_dim #8B8B8A;
+
+@define-color color0 #20201F;
+@define-color color1 #C49E59;
+@define-color color2 #54B184;
+@define-color color3 #86B852;
+@define-color color4 #8C96D5;
+@define-color color5 #CB80A9;
+@define-color color6 #59A2BF;
+@define-color color7 #F6F2E9;

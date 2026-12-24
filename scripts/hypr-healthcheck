@@ -1,0 +1,120 @@
+#!/bin/bash
+
+set -uo pipefail
+
+HYPR_CONFIG="${HYPR_CONFIG:-$HOME/.config/hypr/hyprland.lua}"
+HYPR_DIR="${HYPR_DIR:-$HOME/.config/hypr}"
+SCRIPTS_DIR="${SCRIPTS_DIR:-$HOME/.config/scripts}"
+WALLSCREEN_BIN="${WALLSCREEN_BIN:-$HOME/Proyectos/dynamic_wallscreen/target/release/wallscreen}"
+HYPRLOCK_BIN="${HYPRLOCK_BIN:-$HOME/.local/bin/hyprlock}"
+failures=0
+
+pass() { printf '[OK] %s\n' "$1"; }
+fail() { printf '[FALLO] %s\n' "$1" >&2; failures=$((failures + 1)); }
+
+check() {
+  local label="$1" output
+  shift
+  if output=$("$@" 2>&1); then
+    pass "$label"
+  else
+    fail "$label"
+    [ -z "$output" ] || printf '  %s\n' "$output" >&2
+  fi
+}
+
+for command_name in Hyprland hyprctl systemctl waybar hypridle cliphist wl-paste jq python3; do
+  if command -v "$command_name" >/dev/null 2>&1; then
+    pass "comando $command_name"
+  else
+    fail "falta el comando $command_name"
+  fi
+done
+
+if [ -x "$WALLSCREEN_BIN" ]; then
+  pass "binario wallscreen"
+else
+  fail "falta el binario wallscreen: $WALLSCREEN_BIN"
+fi
+
+# El hyprlock con fondo de partículas es una compilación local: una
+# actualización de hyprgraphics/hyprutils lo deja sin librerías y la sesión
+# deja de bloquearse al suspender.
+check "hyprlock arranca ($HYPRLOCK_BIN)" "$HYPRLOCK_BIN" --version
+
+for path in \
+  "$HYPR_DIR/fix-amd-outputs.sh" \
+  "$SCRIPTS_DIR/kbd-light" \
+  "$SCRIPTS_DIR/osd" \
+  "$SCRIPTS_DIR/clipboard-menu" \
+  "$SCRIPTS_DIR/desktop-profile"; do
+  if [ -L "$path" ] && [ -x "$path" ]; then
+    pass "enlace gestionado $path"
+  else
+    fail "$path debe ser un enlace ejecutable a dotfiles"
+  fi
+done
+
+check "configuración Lua de Hyprland" Hyprland --verify-config -c "$HYPR_CONFIG"
+
+for script in \
+  "$HYPR_DIR/fix-amd-outputs.sh" \
+  "$HYPR_DIR/layout-cycle.sh" \
+  "$HYPR_DIR/float-center.sh" \
+  "$HYPR_DIR/ws-local.sh" \
+  "$SCRIPTS_DIR/captura_de_pantalla_parcial.bash" \
+  "$SCRIPTS_DIR/grabacion_de_pantalla_parcial.bash" \
+  "$SCRIPTS_DIR/clipboard-menu" \
+  "$SCRIPTS_DIR/desktop-profile"; do
+  if [ ! -x "$script" ]; then
+    fail "script no ejecutable: $script"
+  else
+    check "sintaxis de $(basename "$script")" bash -n "$script"
+  fi
+done
+
+check "sintaxis Python de kbd-light y osd" python3 -c \
+  'import pathlib, sys; [compile(pathlib.Path(path).read_bytes(), path, "exec") for path in sys.argv[1:]]' \
+  "$SCRIPTS_DIR/kbd-light" "$SCRIPTS_DIR/osd"
+check "self-test del OSD" "$SCRIPTS_DIR/osd" --self-test
+
+config_errors="$(hyprctl configerrors 2>&1)"
+if [ $? -ne 0 ]; then
+  fail "no se pudo consultar hyprctl configerrors"
+elif [ -n "$config_errors" ]; then
+  fail "hyprctl configerrors no está vacío"
+  printf '  %s\n' "$config_errors" >&2
+else
+  pass "hyprctl configerrors vacío"
+fi
+
+binds="$(hyprctl binds -j 2>/dev/null)"
+if [ $? -ne 0 ]; then
+  fail "no se pudieron consultar los keybinds"
+else
+  duplicates="$(jq -r 'group_by([.modmask,.key,.mouse])[] | select(length > 1) | "\(.[0].modmask):\(.[0].key)"' <<< "$binds" 2>/dev/null)"
+  if [ -z "$duplicates" ]; then
+    pass "keybinds sin duplicados"
+  else
+    fail "keybinds duplicados: $duplicates"
+  fi
+fi
+
+profile="$(cat "${XDG_RUNTIME_DIR:-/tmp}/desktop-profile" 2>/dev/null || true)"
+for unit in waybar.service hypridle.service wallscreen.service osd.service cliphist-text.service cliphist-image.service; do
+  check "$unit habilitado" systemctl --user is-enabled --quiet "$unit"
+  # El perfil Juego para el fondo a propósito (desktop-profile gaming).
+  if [ "$unit" = wallscreen.service ] && [ "$profile" = gaming ] && ! systemctl --user is-active --quiet "$unit"; then
+    pass "$unit en pausa (perfil Juego)"
+    continue
+  fi
+  check "$unit activo" systemctl --user is-active --quiet "$unit"
+done
+
+if [ "$failures" -eq 0 ]; then
+  printf '\nTodo correcto. El entorno Hyprland está sano.\n'
+  exit 0
+fi
+
+printf '\nHealthcheck terminado con %d fallo(s).\n' "$failures" >&2
+exit 1

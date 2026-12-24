@@ -1,0 +1,12 @@
+/* Legacy — paleta NETRUNNER original (antes de los temas del mar).
+   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css). */
+@define-color bg           #05070F;
+@define-color panel        #0A0F1E;
+@define-color cyber_panel  #070B16;
+@define-color fg           #E4F3FF;
+@define-color fg_dim       #7FA3B8;
+@define-color accent       #3FA9D6;
+@define-color urgent       #FFA53A;
+@define-color neon_cyan    #0AF2FF;
+@define-color neon_magenta #FF2BD6;
+@define-color neon_lime    #B4FF3B;

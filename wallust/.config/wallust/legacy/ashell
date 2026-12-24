@@ -1,0 +1,30 @@
+@define-color background #000000;
+@define-color foreground #F5F1E7;
+
+@define-color color0 #262625;
+@define-color color1 #A46A00;
+@define-color color2 #008B47;
+@define-color color3 #4D9600;
+@define-color color4 #0015A2;
+@define-color color5 #970053;
+@define-color color6 #00709D;
+@define-color color7 #F5F1E7;
+
+/* window */
+window {
+    background-color: @background;
+    color: @foreground;
+}
+
+/* input */
+entry {
+    background-color: @color0;
+    color: @foreground;
+    border: 1px solid @color0;
+}
+
+/* selected */
+button:focus {
+    background-color: @color0;
+    color: @foreground;
+}

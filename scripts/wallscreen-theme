@@ -1,0 +1,182 @@
+#!/bin/bash
+# wallscreen-theme - aplica un tema a todo el escritorio: fondo de wallscreen, Waybar, teclado,
+# terminal (foot), notificaciones (dunst), vim, fish, starship, herdr y omp.
+#   wallscreen-theme <tema>  lo llama wallscreen-tui tras cambiar el tema del fondo.
+#   wallscreen-theme next    (Alt+Shift+-) pasa al siguiente tema del mar.
+#   wallscreen-theme legacy  vuelve a los colores de antes de los temas (también sirve de rollback).
+#   wallscreen-theme gaming  perfil Juego: fondos estáticos (robots) y colores sacados de ellos.
+#   wallscreen-theme restore al salir de Juego: quita los fondos estáticos y reaplica el tema guardado.
+#   wallscreen-theme keyboard al arrancar Hyprland: enciende el teclado con el color del tema guardado.
+set -euo pipefail
+
+WAYBAR_DIR="${WAYBAR_DIR:-$HOME/.config/waybar}"
+KBD_LIGHT_BIN="${KBD_LIGHT_BIN:-$HOME/.config/scripts/kbd-light}"
+PKILL_BIN="${PKILL_BIN:-pkill}"
+SOCAT_BIN="${SOCAT_BIN:-socat}"
+WALLSCREEN_SOCKET="${WALLSCREEN_SOCKET:-${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/wallscreen.sock}"
+WALLUST_BIN="${WALLUST_BIN:-wallust}"
+HERDR_BIN="${HERDR_BIN:-herdr}"
+OMP_BIN="${OMP_BIN:-omp}"
+DUNSTCTL_BIN="${DUNSTCTL_BIN:-dunstctl}"
+HERDR_CONFIG="${HERDR_CONFIG:-$HOME/.config/herdr/config.toml}"
+HERDR_SNIPPET="${HERDR_SNIPPET:-$HOME/.config/herdr/wallscreen-theme.toml}"
+LEGACY_DIR="${LEGACY_DIR:-$HOME/.config/wallust/legacy}"
+SYSTEMD_RUN_BIN="${SYSTEMD_RUN_BIN:-systemd-run}"
+SYSTEMCTL_BIN="${SYSTEMCTL_BIN:-systemctl}"
+WALLSCREEN_CONFIG="${WALLSCREEN_CONFIG:-$HOME/.config/wallscreen/config.toml}"
+GAMING_WALLPAPER_HDMI="${GAMING_WALLPAPER_HDMI:-$HOME/Imagenes/Wallpapers/robot_IA_2K.png}"
+GAMING_WALLPAPER_EDP="${GAMING_WALLPAPER_EDP:-$HOME/Imagenes/Wallpapers/robot2_IA_2K.png}"
+RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
+GAMING_UNIT=gaming-wallpaper
+
+# Los cinco temas del mar en el orden de la TUI (= valor IPC del fondo) y Legacy al final.
+# `next` (Alt+Shift+-) solo recorre los del mar; Legacy es solo por comando.
+# Legacy usa el fondo Azul Noche, como estaba el día de la instantánea.
+# Teclado: paleta de `kbd-light cycle` (no hay marrón: verde).
+THEMES=(azul_noche azul_dia marron_dia rojo_dia blanco legacy)
+SEA_THEMES=5
+WAVE=(0 1 2 3 4 0)
+KEYBOARD=(0000cc 33bbff 00ff00 ff0000 ffffff 0000cc)
+
+usage() {
+    echo "Uso: wallscreen-theme <azul_noche|azul_dia|marron_dia|rojo_dia|blanco|legacy|next|gaming|restore|keyboard>" >&2
+    exit 2
+}
+
+theme_index() {
+    local i
+    for i in "${!THEMES[@]}"; do
+        [[ "${THEMES[$i]}" == "$1" ]] && { echo "$i"; return 0; }
+    done
+    return 1
+}
+
+current_theme() {
+    local link
+    link="$(readlink "$WAYBAR_DIR/theme.css" 2>/dev/null || true)"
+    link="${link##*/}"
+    echo "${link%.css}"
+}
+
+# Sustituye el bloque entre marcadores de la config de herdr por $1, conservando el resto.
+splice_herdr_theme() {
+    local block="$1" tmp
+    [[ -f "$HERDR_CONFIG" && -f "$block" ]] || { echo "Aviso: falta la config o el tema de herdr." >&2; return 0; }
+    tmp="$(mktemp "${HERDR_CONFIG}.XXXXXX")"
+    awk -v block="$block" '
+        /^# >>> wallscreen-theme/ { while ((getline line < block) > 0) print line; skip = 1; next }
+        /^# <<< wallscreen-theme/ { skip = 0; next }
+        !skip
+    ' "$HERDR_CONFIG" > "$tmp"
+    mv "$tmp" "$HERDR_CONFIG"
+    "$HERDR_BIN" server reload-config >/dev/null 2>&1 || true
+}
+
+# Restaura tal cual los archivos de la instantánea Legacy (manifest: nombre<TAB>destino).
+restore_legacy_files() {
+    local name target
+    while IFS=$'\t' read -r name target; do
+        [[ -n "$name" ]] || continue
+        target="${target/#\~/$HOME}"
+        mkdir -p "$(dirname "$target")"
+        cat "$LEGACY_DIR/$name" > "$target" # escribe a través de los enlaces de dotfiles
+    done < "$LEGACY_DIR/manifest.tsv"
+}
+
+# Apps cuyos colores ya ha renderizado wallust (desde un tema del mar o desde una imagen).
+apply_generated_apps() {
+    splice_herdr_theme "$HERDR_SNIPPET"
+    "$OMP_BIN" config set theme.dark wallscreen >/dev/null 2>&1 || echo "Aviso: no se pudo cambiar el tema de omp." >&2
+    "$DUNSTCTL_BIN" reload >/dev/null 2>&1 || true
+}
+
+apply_apps() {
+    local theme="$1"
+    if [[ "$theme" == legacy ]]; then
+        restore_legacy_files
+        splice_herdr_theme "$LEGACY_DIR/herdr-theme.toml"
+        "$OMP_BIN" config set theme.dark "$(cat "$LEGACY_DIR/omp-theme-dark")" >/dev/null 2>&1 \
+            || echo "Aviso: no se pudo cambiar el tema de omp." >&2
+        "$DUNSTCTL_BIN" reload >/dev/null 2>&1 || true
+    else
+        # Renderiza todas las plantillas de wallust (foot, dunst, vim, fish, starship, herdr, omp…)
+        # y recolorea en vivo las terminales abiertas.
+        "$WALLUST_BIN" cs -q "$theme" || echo "Aviso: wallust no pudo aplicar $theme." >&2
+        apply_generated_apps
+    fi
+}
+
+stop_static_wallpaper() {
+    "$SYSTEMCTL_BIN" --user stop "$GAMING_UNIT.service" >/dev/null 2>&1 || true
+}
+
+# Perfil Juego: wallscreen ya está parado (desktop-profile). Un robot por pantalla con hyprpaper
+# (unidad transitoria, se para limpia) y toda la paleta sacada del wallpaper principal con wallust.
+apply_gaming() {
+    local conf="$RUNTIME_DIR/hyprpaper-gaming.conf" accent
+    stop_static_wallpaper
+    cat > "$conf" <<EOF
+wallpaper {
+  monitor = HDMI-A-1
+  path = $GAMING_WALLPAPER_HDMI
+  fit_mode = cover
+}
+
+wallpaper {
+  monitor = eDP-2
+  path = $GAMING_WALLPAPER_EDP
+  fit_mode = cover
+}
+EOF
+    "$SYSTEMD_RUN_BIN" --user --unit="$GAMING_UNIT" --collect hyprpaper -c "$conf" >/dev/null 2>&1 \
+        || echo "Aviso: no se pudo lanzar hyprpaper." >&2
+    "$WALLUST_BIN" run -q "$GAMING_WALLPAPER_HDMI" || echo "Aviso: wallust no pudo leer el wallpaper." >&2
+    # Waybar: paleta generada por la plantilla colors-waybar-theme.
+    ln -sfn theme-wallust.css "$WAYBAR_DIR/theme.css"
+    "$PKILL_BIN" -SIGUSR2 -x waybar || true
+    accent="$(sed -nE 's/^@define-color neon_cyan +#([0-9A-Fa-f]{6});.*/\1/p' "$WAYBAR_DIR/theme-wallust.css" 2>/dev/null | head -1)"
+    "$KBD_LIGHT_BIN" color "$(tr '[:upper:]' '[:lower:]' <<< "${accent:-ffffff}")" >/dev/null \
+        || echo "Aviso: no se pudo cambiar el color del teclado." >&2
+    apply_generated_apps
+}
+
+# Tema del mar guardado por wallscreen (con los alias antiguos dark/light).
+saved_sea_theme() {
+    local key
+    key="$(sed -nE 's/^wave_theme *= *"([a-z_]+)".*/\1/p' "$WALLSCREEN_CONFIG" 2>/dev/null | head -1)"
+    case "$key" in dark) key=azul_noche ;; light) key=marron_dia ;; esac
+    theme_index "$key" || echo 0
+}
+
+apply_theme() {
+    local index="$1" theme="${THEMES[$1]}"
+    if [[ ! -f "$WAYBAR_DIR/themes/$theme.css" ]]; then
+        echo "No existe el tema de Waybar: $WAYBAR_DIR/themes/$theme.css" >&2
+        exit 1
+    fi
+    # style.css importa theme.css; el enlace relativo sobrevive a mover el directorio.
+    ln -sfn "themes/$theme.css" "$WAYBAR_DIR/theme.css"
+    "$PKILL_BIN" -SIGUSR2 -x waybar || true # recarga el estilo si Waybar está en marcha
+    "$KBD_LIGHT_BIN" color "${KEYBOARD[$index]}" >/dev/null || echo "Aviso: no se pudo cambiar el color del teclado." >&2
+    apply_apps "$theme"
+}
+
+[[ $# -eq 1 ]] || usage
+case "$1" in
+    gaming) apply_gaming; exit 0 ;;
+    restore) stop_static_wallpaper; apply_theme "$(saved_sea_theme)"; exit 0 ;;
+    keyboard) "$KBD_LIGHT_BIN" color "${KEYBOARD[$(saved_sea_theme)]}"; exit 0 ;;
+esac
+previous="$(theme_index "$(current_theme)" || echo -1)"
+if [[ "$1" == next ]]; then
+    # Desde Legacy, Juego o sin tema se entra al primero del mar.
+    if (( previous < 0 || previous >= SEA_THEMES )); then index=0; else index=$(( (previous + 1) % SEA_THEMES )); fi
+    # El fondo aplica y guarda el tema; si no está en marcha, se cambia igual el resto.
+    printf '{"param":"wave_theme","value":%d}\n' "${WAVE[$index]}" \
+        | "$SOCAT_BIN" - "UNIX-CONNECT:$WALLSCREEN_SOCKET" \
+        || echo "Aviso: wallscreen no responde; el fondo no cambia." >&2
+else
+    index="$(theme_index "$1")" || usage
+fi
+apply_theme "$index"
+

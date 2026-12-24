@@ -2,16 +2,33 @@
 
 set -euo pipefail
 
-is_floating="$(
-    hyprctl -j activewindow 2>/dev/null \
-        | sed -n 's/.*"floating"[[:space:]]*:[[:space:]]*\(true\|false\).*/\1/p'
-)"
+hyprctl eval '
+local window = hl.get_active_window()
+if window == nil then
+    return
+end
 
-if [[ "$is_floating" == "true" ]]; then
-    hyprctl dispatch settiled active >/dev/null
-    exit 0
-fi
+if window.floating then
+    hl.dispatch(hl.dsp.window.float({ window = window, action = "unset" }))
+    return
+end
 
-hyprctl dispatch setfloating active >/dev/null
-hyprctl dispatch resizeactive exact 55% 55% >/dev/null
-hyprctl dispatch centerwindow 1 >/dev/null
+local monitor = window.monitor or hl.get_active_monitor()
+if monitor == nil then
+    return
+end
+
+local width, height = monitor.width, monitor.height
+if monitor.transform % 2 == 1 then
+    width, height = height, width
+end
+
+hl.dispatch(hl.dsp.window.float({ window = window, action = "set" }))
+hl.dispatch(hl.dsp.window.resize({
+    window = window,
+    x = math.floor(width / monitor.scale * 0.55),
+    y = math.floor(height / monitor.scale * 0.55),
+    relative = false,
+}))
+hl.dispatch(hl.dsp.window.center({ window = window }))
+'

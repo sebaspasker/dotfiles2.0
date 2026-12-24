@@ -1,48 +1,195 @@
+# ── General ─────────────────────────────────────────────────────────────────────
 set preview true
 set previewer ~/.config/lf/preview.sh
 set drawbox true
 set hidden true
 set icons true
+set ignorecase true
+set scrolloff 5
+set tabstop 4
+set info size:time
+set dircounts true
+set period 1
+set shell sh
+set shellopts '-eu'
+set ifs "\n"
 
-map . set hidden!
-map delete set hidden!
-map D delete
-map yy copy
-map dd cut
-# pegar
-map pp paste
+# ── Open: l / Enter / right arrow ───────────────────────────────────────────────
+# Texto/código → vim en esta terminal; PDF e imágenes que soporta zathura
+# (png, jpeg, bmp, svg, tiff) → zathura; otras imágenes (webp, gif, avif…) →
+# gwenview; el resto → xdg-open. Las apps gráficas se separan con setsid para
+# no bloquear lf.
+cmd open ${{
+    case "$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')" in
+        *.py|*.txt|*.md|*.sh|*.bash|*.fish|*.lua|*.rs|*.go|*.c|*.h|*.cpp|*.hpp|*.js|*.ts|*.tsx|*.jsx|*.java|*.json|*.yaml|*.yml|*.toml|*.ini|*.conf|*.cfg|*.css|*.scss|*.html|*.xml|*.csv|*.log|*.sql|*.vim|*.rst|*.env)
+            vim "$f"; exit 0 ;;
+    esac
+    case "$(file -Lb --mime-type -- "$f")" in
+        application/pdf|image/png|image/jpeg|image/bmp|image/svg+xml|image/tiff)
+            setsid -f zathura "$f" >/dev/null 2>&1 ;;
+        image/*)
+            setsid -f gwenview "$f" >/dev/null 2>&1 ;;
+        text/*|application/json|application/xml|application/javascript|application/x-shellscript|inode/x-empty)
+            vim "$f" ;;
+        *)
+            setsid -f xdg-open "$f" >/dev/null 2>&1 ;;
+    esac
+}}
 
-# renombrar
-map cw rename
+# ── Delete with confirmation (D = Shift+d) ──────────────────────────────────────
+cmd delete-confirm ${{
+    printf '%s\n' "$fx"
+    printf ' ¿Eliminar definitivamente? [s/N] '
+    read -r ans
+    case "$ans" in
+        s|S|y|Y) rm -rf -- $fx; echo ' eliminado' ;;
+        *)       echo ' cancelado' ;;
+    esac
+}}
 
-# crear archivo
-map a touch
+# ── Mkdir with prompt ───────────────────────────────────────────────────────────
+cmd mkdir ${{
+    printf " directory name: "
+    read dir
+    mkdir -p "$dir"
+    lf -remote "send $id reload"
+    lf -remote "send $id select \"$dir\""
+}}
 
-# crear carpeta
-map A mkdir
+# ── Touch with prompt ──────────────────────────────────────────────────────────
+cmd touch ${{
+    printf " file name: "
+    read name
+    touch "$name"
+    lf -remote "send $id reload"
+    lf -remote "send $id select \"$name\""
+}}
 
-# ir arriba
-map gg top
+# ── Bulk rename ─────────────────────────────────────────────────────────────────
+cmd bulk-rename ${{
+    old=$(mktemp)
+    new=$(mktemp)
+    if [ -n "$fs" ]; then
+        printf '%s\n' $fs > "$old"
+    else
+        ls -1 > "$old"
+    fi
+    cp "$old" "$new"
+    vim "$new"
+    [ "$(wc -l < "$new")" -ne "$(wc -l < "$old")" ] && {
+        echo "line count mismatch, aborting"
+        rm -f "$old" "$new"
+        exit 1
+    }
+    paste "$old" "$new" | while IFS="$(printf '\t')" read -r o n; do
+        [ "$o" = "$n" ] && continue
+        mv -- "$o" "$n"
+    done
+    rm -f "$old" "$new"
+    lf -remote "send $id reload"
+}}
 
-# ir abajo
-map G bottom
+# ── Extract archives ────────────────────────────────────────────────────────────
+cmd extract ${{
+    case "$f" in
+        *.tar.bz2|*.tbz2) tar xjf "$f" ;;
+        *.tar.gz|*.tgz)   tar xzf "$f" ;;
+        *.tar.xz|*.txz)   tar xJf "$f" ;;
+        *.tar)             tar xf "$f" ;;
+        *.zip)             unzip "$f" ;;
+        *.rar)             unrar x "$f" ;;
+        *.7z)              7z x "$f" ;;
+        *)                 echo "unsupported format" ;;
+    esac
+}}
 
-# salir
-map q quit
+# ── Compress ────────────────────────────────────────────────────────────────────
+cmd tar ${{
+    dir=$(basename "$f")
+    tar czf "$dir.tar.gz" "$dir"
+}}
 
-map S $fish
+cmd zip ${{
+    dir=$(basename "$f")
+    zip -r "$dir.zip" "$dir"
+}}
 
-map o $vim "$f"
+# ── Chmod ───────────────────────────────────────────────────────────────────────
+cmd chmod ${{
+    printf " mode: "
+    read mode
+    for file in $fx; do
+        chmod "$mode" "$file"
+    done
+    lf -remote "send $id reload"
+}}
 
+# ── Zoxide ──────────────────────────────────────────────────────────────────────
 cmd z %{{
-    result="$(zoxide query --exclude "$PWD" "$@" | sed 's/\\/\\\\/g;s/"/\\"/g')"
+    result="$(zoxide query --exclude "$PWD" "$@")"
     lf -remote "send $id cd \"$result\""
 }}
 
 cmd zi ${{
-    result="$(zoxide query -i | sed 's/\\/\\\\/g;s/"/\\"/g')"
+    result="$(zoxide query -i)"
     lf -remote "send $id cd \"$result\""
 }}
 
-map <lt>j push :z<space>
-map <lt>z :zi
+# ── Keybindings ─────────────────────────────────────────────────────────────────
+# Navigation
+map <enter> open
+map l open
+map h updir
+map . set hidden!
+
+# File operations
+map D delete-confirm
+map dd cut
+map yy copy
+map pp paste
+map yn %basename "$f" | xclip -selection clipboard
+
+# Rename
+map cw push :rename<space>
+map I :rename; cmd-home
+map cc :rename; cmd-delete-home; cmd-end
+
+# Create
+map a touch
+map A mkdir
+
+# Select
+map <space> :toggle; down
+map V :invert
+
+# Bulk rename
+map R bulk-rename
+
+# Archive
+map xe extract
+
+# Shell
+map S $fish
+
+# Open in vim explicitly
+map o $vim "$f"
+
+# Chmod
+map + chmod
+
+# Go to common dirs
+map gd cd ~/Descargas
+map gc cd ~/.config
+map gp cd ~/Proyectos
+map gh cd ~
+map g/ cd /
+
+# Zoxide
+map <a-j> push :z<space>
+map <a-z> :zi
+
+# Sort
+map sr :set reverse!
+map sn :set sortby natural; set info
+map ss :set sortby size; set info size
+map st :set sortby time; set info time

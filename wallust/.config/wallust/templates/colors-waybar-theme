@@ -1,0 +1,14 @@
+/* Generado por wallust (plantilla colors-waybar-theme): paleta de Waybar sacada del wallpaper.
+   La usa el perfil Juego (wallscreen-theme gaming enlaza theme.css a este archivo). Mismos nombres
+   que los temas de la carpeta themes: neon_cyan = neón principal, neon_magenta = luz secundaria,
+   neon_lime = estado correcto. Ojo: GTK no admite una barra seguida de asterisco dentro de un comentario. */
+@define-color bg           {{color0 | darken(0.35)}};
+@define-color panel        {{color0 | lighten(0.06)}};
+@define-color cyber_panel  {{color0 | darken(0.15)}};
+@define-color fg           {{foreground}};
+@define-color fg_dim       {{color8 | lighten(0.35)}};
+@define-color accent       {{color4 | lighten(0.20)}};
+@define-color urgent       {{color3 | lighten(0.25)}};
+@define-color neon_cyan    {{color4 | lighten(0.40)}};
+@define-color neon_magenta {{color5 | lighten(0.40)}};
+@define-color neon_lime    {{color2 | lighten(0.40)}};

@@ -1,0 +1,82 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# El perfil de plataforma (Quiet/Balanced/Performance = potencia de la NVIDIA) es cosa de asusctl:
+# este script solo coloca pantallas y gestiona el fondo; nunca toca powerprofilesctl.
+WALLSCREEN_THEME_BIN="${WALLSCREEN_THEME_BIN:-$HOME/.config/scripts/wallscreen-theme}"
+for command_name in hyprctl jq systemctl; do
+  command -v "$command_name" >/dev/null 2>&1 || {
+    printf 'Falta el comando %s\n' "$command_name" >&2
+    exit 1
+  }
+done
+
+consolidate_workspaces() {
+  local clients moves address target
+  clients="$(hyprctl clients -j)"
+  moves="$(jq -r '
+    .[]
+    | select(.workspace.id >= 11 and .workspace.id <= 30)
+    | [.address, (((.workspace.id - 1) % 10) + 1)]
+    | @tsv
+  ' <<< "$clients")"
+
+  while IFS=$'\t' read -r address target; do
+    [ -n "$address" ] || continue
+    hyprctl dispatch "hl.dsp.window.move({ window = [[address:$address]], workspace = $target })" >/dev/null
+  done <<< "$moves"
+}
+
+profile="${1:-}"
+# Perfil activo: hyprland.lua (vía monitors.lua) lo reaplica en cada recarga y fix-amd-outputs.sh tras
+# recuperar las pantallas.
+profile_file="${XDG_RUNTIME_DIR:-/tmp}/desktop-profile"
+previous_profile="$(cat "$profile_file" 2>/dev/null || true)"
+# `next` (Windows+Shift+Ctrl+Espacio): Portátil → Escritorio → Juego → Portátil.
+if [ "$profile" = next ]; then
+  case "$previous_profile" in
+    portable) profile=desktop ;;
+    gaming)   profile=portable ;;
+    *)        profile=gaming ;;
+  esac
+fi
+case "$profile" in
+  portable)
+    consolidate_workspaces
+    label='Portátil · eDP'
+    ;;
+  desktop)
+    label='Escritorio · tres pantallas'
+    ;;
+  gaming)
+    label='Juego · HDMI + eDP · VRR · fondos de los robots'
+    ;;
+  *)
+    printf 'Uso: %s {portable|desktop|gaming|next}\n' "${0##*/}" >&2
+    exit 1
+    ;;
+esac
+# Estado primero: la recarga automática que provoca el cambio de colores (wallust reescribe colors.lua)
+# aplica así este mismo perfil. Los diseños de pantalla están en hypr/monitors.lua.
+printf '%s\n' "$profile" > "$profile_file"
+hyprctl eval "require('monitors').apply('$profile')" >/dev/null
+# Jugando, el fondo animado se para (libera GPU integrada) y cada pantalla muestra un robot estático,
+# con todo el escritorio coloreado desde esos wallpapers. Los demás perfiles recrean el mar animado
+# para la nueva disposición de pantallas y, si se sale de Juego, vuelven a su tema guardado.
+if [ "$profile" = gaming ]; then
+  systemctl --user stop wallscreen.service
+  "$WALLSCREEN_THEME_BIN" gaming || true
+else
+  systemctl --user restart wallscreen.service
+  if [ "$previous_profile" = gaming ]; then
+    "$WALLSCREEN_THEME_BIN" restore || true
+  fi
+fi
+# Refresca el módulo custom/desktop-profile de Waybar (señal 12).
+pkill -RTMIN+12 -x waybar 2>/dev/null || true
+
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send -a 'Perfil del escritorio' 'Perfil aplicado' "$label"
+fi
+printf '%s\n' "$label"
