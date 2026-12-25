@@ -129,5 +129,10 @@ run keyboard
 [[ "$(cat "$tmp/log")" == "kbd-light color ff0000" ]] || fail "keyboard debe ir en rojo con el dragón"
 run restore
 [[ "$(readlink "$tmp/waybar/theme.css")" == "themes/rojo_dia.css" ]] || fail "restore debe poner Waybar en rojo con el dragón"
+# Its original, black-on-paper version goes with the white theme.
+printf 'effect = "dragon"\nwave_theme = "azul_noche"\ndragon_original = true\n' > "$tmp/wallscreen.toml"
+: > "$tmp/log"
+run keyboard
+[[ "$(cat "$tmp/log")" == "kbd-light color ffffff" ]] || fail "keyboard debe ir en blanco con el dragón original"
 
 echo "OK wallscreen-theme"

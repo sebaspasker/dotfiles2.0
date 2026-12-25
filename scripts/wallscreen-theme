@@ -140,11 +140,15 @@ EOF
     apply_generated_apps
 }
 
-# Tema que toca con el fondo guardado por wallscreen: rojo con el dragón; si no, el del mar
-# (con los alias antiguos dark/light).
+# Tema que toca con el fondo guardado por wallscreen: con el dragón, rojo (noche) o blanco (original);
+# si no, el del mar (con los alias antiguos dark/light).
 saved_theme() {
     local key
-    if grep -qE '^effect *= *"dragon"' "$WALLSCREEN_CONFIG" 2>/dev/null; then theme_index rojo_dia; return; fi
+    if grep -qE '^effect *= *"dragon"' "$WALLSCREEN_CONFIG" 2>/dev/null; then
+        if grep -qE '^dragon_original *= *true' "$WALLSCREEN_CONFIG"; then key=blanco; else key=rojo_dia; fi
+        theme_index "$key"
+        return
+    fi
     key="$(sed -nE 's/^wave_theme *= *"([a-z_]+)".*/\1/p' "$WALLSCREEN_CONFIG" 2>/dev/null | head -1)"
     case "$key" in dark) key=azul_noche ;; light) key=marron_dia ;; esac
     theme_index "$key" || echo 0
