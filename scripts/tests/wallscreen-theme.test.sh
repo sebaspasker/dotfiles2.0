@@ -122,4 +122,12 @@ logged "wallust cs -q rojo_dia" || fail "restore no vuelve al tema guardado del 
 run keyboard
 [[ "$(cat "$tmp/log")" == "kbd-light color ff0000" ]] || fail "keyboard debe encender solo el teclado con el color de rojo_dia"
 
+# With the dragon wallpaper the desktop is red, whatever sea theme is saved.
+printf 'effect = "dragon"\nwave_theme = "azul_noche"\n' > "$tmp/wallscreen.toml"
+: > "$tmp/log"
+run keyboard
+[[ "$(cat "$tmp/log")" == "kbd-light color ff0000" ]] || fail "keyboard debe ir en rojo con el dragón"
+run restore
+[[ "$(readlink "$tmp/waybar/theme.css")" == "themes/rojo_dia.css" ]] || fail "restore debe poner Waybar en rojo con el dragón"
+
 echo "OK wallscreen-theme"

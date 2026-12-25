@@ -140,9 +140,11 @@ EOF
     apply_generated_apps
 }
 
-# Tema del mar guardado por wallscreen (con los alias antiguos dark/light).
-saved_sea_theme() {
+# Tema que toca con el fondo guardado por wallscreen: rojo con el dragón; si no, el del mar
+# (con los alias antiguos dark/light).
+saved_theme() {
     local key
+    if grep -qE '^effect *= *"dragon"' "$WALLSCREEN_CONFIG" 2>/dev/null; then theme_index rojo_dia; return; fi
     key="$(sed -nE 's/^wave_theme *= *"([a-z_]+)".*/\1/p' "$WALLSCREEN_CONFIG" 2>/dev/null | head -1)"
     case "$key" in dark) key=azul_noche ;; light) key=marron_dia ;; esac
     theme_index "$key" || echo 0
@@ -164,8 +166,8 @@ apply_theme() {
 [[ $# -eq 1 ]] || usage
 case "$1" in
     gaming) apply_gaming; exit 0 ;;
-    restore) stop_static_wallpaper; apply_theme "$(saved_sea_theme)"; exit 0 ;;
-    keyboard) "$KBD_LIGHT_BIN" color "${KEYBOARD[$(saved_sea_theme)]}"; exit 0 ;;
+    restore) stop_static_wallpaper; apply_theme "$(saved_theme)"; exit 0 ;;
+    keyboard) "$KBD_LIGHT_BIN" color "${KEYBOARD[$(saved_theme)]}"; exit 0 ;;
 esac
 previous="$(theme_index "$(current_theme)" || echo -1)"
 if [[ "$1" == next ]]; then

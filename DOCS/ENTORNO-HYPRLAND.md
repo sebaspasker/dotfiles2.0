@@ -40,6 +40,7 @@ La configuración activa de Hyprland 0.57+ es **Lua**. `hyprland.conf` queda sol
 - **Legacy = rollback.** `wallust/.config/wallust/legacy/` guarda los archivos tal cual estaban el 2026-11-28 (`manifest.tsv` dice dónde va cada uno), el bloque de tema de herdr (gruvbox) y el tema de omp (`dark-tundra`). `wallscreen-theme legacy` los restaura byte a byte. Waybar Legacy usa la paleta NETRUNNER original (`themes/legacy.css`).
 - Copias previas de lo editado: `~/.config/wallust/templates/colors-starship.pre-theme` y `wallust/wallust.toml.pre-theme`.
 - **Perfil Juego (`ALT+CTRL+3`)**: para el mar animado y pone un fondo estático por pantalla con hyprpaper (unidad transitoria `gaming-wallpaper`): `robot_IA_2K.png` en HDMI-A-1 y `robot2_IA_2K.png` en eDP-2. Todo el escritorio toma la paleta del robot (`wallust run`), Waybar usa `~/.config/waybar/theme-wallust.css` (plantilla `colors-waybar-theme`) y el teclado su acento. Al volver a Escritorio/Portátil, `wallscreen-theme restore` quita los fondos estáticos y reaplica el tema del mar guardado.
+- **Fondo Dragón** (en `wallscreen-tui`, Effect → Dragón): Waybar, teclado y apps pasan a Rojo Día. Al elegir otro fondo vuelve el tema del mar guardado.
 
 ## Pantallas y perfiles
 
@@ -243,6 +244,8 @@ Archivos:
 | Ahorro de la NVIDIA en suspensión | `/etc/modprobe.d/nvidia-s0ix.conf` (fuera del repositorio) |
 
 `path = wallscreen` en `hyprlock.conf` muestra el mismo fondo que el escritorio: lee `effect`, `wave_theme` y `wave_pixel_size` de `~/.config/wallscreen/config.toml` al bloquear. El mar está portado de `pixel_waves.rs` a `SeaBackground.cpp`; si cambias los colores o la física en uno, cámbialos en el otro.
+
+Con el dragón, el bloqueo muestra una imagen fija: `lock_16x9.png`, `lock_16x10.png` o `lock_9x16.png`, junto al binario en `~/.local/share/hyprlock-wallscreen/`. Las genera e instala `dynamic_wallscreen/prototypes/dragon/lock_pictures.sh`, con el dragón desplazado para no tapar la hora.
 
 ### Ahorro de la NVIDIA durante la suspensión (S0ix)
 
