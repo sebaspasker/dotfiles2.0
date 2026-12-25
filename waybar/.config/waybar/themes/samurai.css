@@ -1,0 +1,49 @@
+/* Laca en lugar de líneas CRT, sin cambiar el tamaño de los módulos. */
+window#waybar .modules-left,
+window#waybar .modules-center,
+window#waybar .modules-right {
+  background-color: @cyber_panel;
+  background-image: linear-gradient(to bottom, @panel, @cyber_panel);
+  border: 1px solid alpha(@accent, 0.62);
+  box-shadow: inset 0 1px alpha(@fg, 0.10), 0 2px 4px alpha(@bg, 0.45);
+  animation: none;
+}
+
+window#waybar .modules-left  { border-left: 2px solid @neon_magenta; }
+window#waybar .modules-right { border-right: 2px solid @neon_magenta; }
+
+window#waybar #workspaces button {
+  border: 1px solid transparent;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+/* El espacio activo se marca como un sello de tinta. */
+window#waybar #workspaces button.active {
+  background: @seal;
+  border-color: @neon_magenta;
+  color: @fg;
+  box-shadow: inset 0 0 0 1px alpha(@fg, 0.25);
+}
+
+window#waybar #workspaces button.active:not(.urgent) { animation: none; }
+window#waybar #workspaces button.urgent { color: @urgent; }
+window#waybar #workspaces button:focus { border-color: @fg; }
+
+window#waybar #clock {
+  font-family: "Noto Serif", "JetBrainsMono Nerd Font", serif;
+  background: @clock_bg;
+  color: @clock_fg;
+  letter-spacing: 0.09em;
+  box-shadow: inset 0 -2px alpha(@neon_magenta, 0.74);
+  text-shadow: none;
+  animation: none;
+}
+
+window#waybar #clock:hover  { background: shade(@clock_bg, 1.12); }
+window#waybar #clock:active { background: shade(@clock_bg, 0.92); }
+
+tooltip.background {
+  border: 1px solid @accent;
+  box-shadow: 0 2px 5px alpha(@bg, 0.55);
+}

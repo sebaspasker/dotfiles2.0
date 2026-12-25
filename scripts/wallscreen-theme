@@ -29,17 +29,17 @@ GAMING_WALLPAPER_EDP="${GAMING_WALLPAPER_EDP:-$HOME/Imagenes/Wallpapers/robot2_I
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
 GAMING_UNIT=gaming-wallpaper
 
-# Los cinco temas del mar en el orden de la TUI (= valor IPC del fondo) y Legacy al final.
-# `next` (Alt+Shift+-) solo recorre los del mar; Legacy es solo por comando.
+# Los cinco temas del mar en el orden de la TUI (= valor IPC del fondo).
+# `next` (Alt+Shift+-) solo recorre los del mar; Legacy y Dragón Noche tienen su propia barra.
 # Legacy usa el fondo Azul Noche, como estaba el día de la instantánea.
 # Teclado: paleta de `kbd-light cycle` (no hay marrón: verde).
-THEMES=(azul_noche azul_dia marron_dia rojo_dia blanco legacy)
+THEMES=(azul_noche azul_dia marron_dia rojo_dia blanco legacy dragon_noche)
 SEA_THEMES=5
 WAVE=(0 1 2 3 4 0)
-KEYBOARD=(0000cc 33bbff 00ff00 ff0000 ffffff 0000cc)
+KEYBOARD=(0000cc 33bbff 00ff00 ff0000 ffffff 0000cc ff0000)
 
 usage() {
-    echo "Uso: wallscreen-theme <azul_noche|azul_dia|marron_dia|rojo_dia|blanco|legacy|next|gaming|restore|keyboard>" >&2
+    echo "Uso: wallscreen-theme <azul_noche|azul_dia|marron_dia|rojo_dia|blanco|legacy|dragon_noche|next|gaming|restore|keyboard>" >&2
     exit 2
 }
 
@@ -140,12 +140,12 @@ EOF
     apply_generated_apps
 }
 
-# Tema que toca con el fondo guardado por wallscreen: con el dragón, rojo (noche) o blanco (original);
+# Tema del fondo guardado: con el dragón, laca oscura (noche) o blanco (original);
 # si no, el del mar (con los alias antiguos dark/light).
 saved_theme() {
     local key
     if grep -qE '^effect *= *"dragon"' "$WALLSCREEN_CONFIG" 2>/dev/null; then
-        if grep -qE '^dragon_original *= *true' "$WALLSCREEN_CONFIG"; then key=blanco; else key=rojo_dia; fi
+        if grep -qE '^dragon_original *= *true' "$WALLSCREEN_CONFIG"; then key=blanco; else key=dragon_noche; fi
         theme_index "$key"
         return
     fi
@@ -164,7 +164,11 @@ apply_theme() {
     ln -sfn "themes/$theme.css" "$WAYBAR_DIR/theme.css"
     "$PKILL_BIN" -SIGUSR2 -x waybar || true # recarga el estilo si Waybar está en marcha
     "$KBD_LIGHT_BIN" color "${KEYBOARD[$index]}" >/dev/null || echo "Aviso: no se pudo cambiar el color del teclado." >&2
-    apply_apps "$theme"
+    if [[ "$theme" == dragon_noche ]]; then
+        apply_apps rojo_dia # Solo cambia la barra; el resto conserva la paleta roja.
+    else
+        apply_apps "$theme"
+    fi
 }
 
 [[ $# -eq 1 ]] || usage
@@ -173,8 +177,10 @@ case "$1" in
     restore) stop_static_wallpaper; apply_theme "$(saved_theme)"; exit 0 ;;
     keyboard) "$KBD_LIGHT_BIN" color "${KEYBOARD[$(saved_theme)]}"; exit 0 ;;
 esac
-previous="$(theme_index "$(current_theme)" || echo -1)"
 if [[ "$1" == next ]]; then
+    current="$(current_theme)"
+    [[ "$current" != dragon_noche ]] || current=rojo_dia
+    previous="$(theme_index "$current" || echo -1)"
     # Desde Legacy, Juego o sin tema se entra al primero del mar.
     if (( previous < 0 || previous >= SEA_THEMES )); then index=0; else index=$(( (previous + 1) % SEA_THEMES )); fi
     # El fondo aplica y guarda el tema; si no está en marcha, se cambia igual el resto.

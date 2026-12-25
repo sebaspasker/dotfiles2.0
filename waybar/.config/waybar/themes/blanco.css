@@ -1,14 +1,17 @@
-/* Blanco — plata oscura, destellos blancos.
-   Activado por ~/.config/scripts/wallscreen-theme (enlace theme.css).
-   Nombres heredados de NETRUNNER: neon_cyan = neón principal, neon_magenta = luz (luna/sol),
-   neon_lime = estado correcto. */
-@define-color bg           #141518;
-@define-color panel        #202226;
-@define-color cyber_panel  #191A1D;
-@define-color fg           #F4F6FA;
-@define-color fg_dim       #9AA0AA;
-@define-color accent       #C8CFDB;
-@define-color urgent       #FFA53A;
-@define-color neon_cyan    #E8EEF8;
-@define-color neon_magenta #8FB4FF;
-@define-color neon_lime    #C9FFD0;
+/* Blanco — laca, papel washi y sello bermellón.
+   Solo se carga con theme.css apuntando a Blanco. */
+@import url("themes/samurai.css");
+
+@define-color bg           #191411;
+@define-color panel        #33271F;
+@define-color cyber_panel  #231B17;
+@define-color fg           #F3E9DB;
+@define-color fg_dim       #C8B9A6;
+@define-color accent       #D2AE79;
+@define-color urgent       #FFAA69;
+@define-color neon_cyan    #D2AE79;
+@define-color neon_magenta #E08268;
+@define-color neon_lime    #AFC293;
+@define-color seal         #902F27;
+@define-color clock_bg     #E8DCC8;
+@define-color clock_fg     @seal;

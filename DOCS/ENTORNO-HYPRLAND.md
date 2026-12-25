@@ -40,7 +40,7 @@ La configuración activa de Hyprland 0.57+ es **Lua**. `hyprland.conf` queda sol
 - **Legacy = rollback.** `wallust/.config/wallust/legacy/` guarda los archivos tal cual estaban el 2026-11-28 (`manifest.tsv` dice dónde va cada uno), el bloque de tema de herdr (gruvbox) y el tema de omp (`dark-tundra`). `wallscreen-theme legacy` los restaura byte a byte. Waybar Legacy usa la paleta NETRUNNER original (`themes/legacy.css`).
 - Copias previas de lo editado: `~/.config/wallust/templates/colors-starship.pre-theme` y `wallust/wallust.toml.pre-theme`.
 - **Perfil Juego (`ALT+CTRL+3`)**: para el mar animado y pone un fondo estático por pantalla con hyprpaper (unidad transitoria `gaming-wallpaper`): `robot_IA_2K.png` en HDMI-A-1 y `robot2_IA_2K.png` en eDP-2. Todo el escritorio toma la paleta del robot (`wallust run`), Waybar usa `~/.config/waybar/theme-wallust.css` (plantilla `colors-waybar-theme`) y el teclado su acento. Al volver a Escritorio/Portátil, `wallscreen-theme restore` quita los fondos estáticos y reaplica el tema del mar guardado.
-- **Fondo Dragón** (en `wallscreen-tui`, Effect → Dragón): Waybar, teclado y apps pasan a Rojo Día con la versión Noche y a Blanco con la Original. Al elegir otro fondo vuelve el tema del mar guardado.
+- **Fondo Dragón** (en `wallscreen-tui`, Effect → Dragón): Waybar adopta el estilo samurái, en laca oscura con Noche y con reloj de papel claro en Original. El teclado y las apps usan Rojo Día con Noche y Blanco con Original. Al elegir otro fondo vuelve el tema del mar guardado; solo Blanco conserva el estilo samurái.
 
 ## Pantallas y perfiles
 

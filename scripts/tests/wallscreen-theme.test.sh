@@ -8,7 +8,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir -p "$tmp/waybar/themes" "$tmp/bin" "$tmp/legacy" "$tmp/apps"
-for t in azul_noche azul_dia marron_dia rojo_dia blanco legacy; do echo "/* $t */" > "$tmp/waybar/themes/$t.css"; done
+for t in azul_noche azul_dia marron_dia rojo_dia blanco legacy dragon_noche; do echo "/* $t */" > "$tmp/waybar/themes/$t.css"; done
 for name in kbd-light pkill wallust herdr omp dunstctl notify-send systemd-run systemctl; do
   printf '#!/bin/bash\necho "%s $*" >> "%s/log"\n' "$name" "$tmp" > "$tmp/bin/$name"
 done
@@ -122,17 +122,28 @@ logged "wallust cs -q rojo_dia" || fail "restore no vuelve al tema guardado del 
 run keyboard
 [[ "$(cat "$tmp/log")" == "kbd-light color ff0000" ]] || fail "keyboard debe encender solo el teclado con el color de rojo_dia"
 
-# With the dragon wallpaper the desktop is red, whatever sea theme is saved.
+# Night Dragon has its own Waybar look but keeps the red desktop palette and keyboard.
 printf 'effect = "dragon"\nwave_theme = "azul_noche"\n' > "$tmp/wallscreen.toml"
 : > "$tmp/log"
 run keyboard
 [[ "$(cat "$tmp/log")" == "kbd-light color ff0000" ]] || fail "keyboard debe ir en rojo con el dragón"
 run restore
-[[ "$(readlink "$tmp/waybar/theme.css")" == "themes/rojo_dia.css" ]] || fail "restore debe poner Waybar en rojo con el dragón"
+[[ "$(readlink "$tmp/waybar/theme.css")" == "themes/dragon_noche.css" ]] || fail "restore debe poner la barra propia del Dragón Noche"
+: > "$tmp/log"
+run dragon_noche
+logged "wallust cs -q rojo_dia" || fail "el Dragón Noche debe mantener la paleta roja en las apps"
+logged "kbd-light color ff0000" || fail "el Dragón Noche debe mantener el teclado rojo"
+run next
+[[ "$(readlink "$tmp/waybar/theme.css")" == "themes/blanco.css" ]] || fail "next desde el Dragón Noche debe continuar como desde Rojo Día"
+run rojo_dia
+[[ "$(readlink "$tmp/waybar/theme.css")" == "themes/rojo_dia.css" ]] || fail "el Rojo Día del mar debe recuperar su propia barra"
 # Its original, black-on-paper version goes with the white theme.
 printf 'effect = "dragon"\nwave_theme = "azul_noche"\ndragon_original = true\n' > "$tmp/wallscreen.toml"
 : > "$tmp/log"
 run keyboard
 [[ "$(cat "$tmp/log")" == "kbd-light color ffffff" ]] || fail "keyboard debe ir en blanco con el dragón original"
+run restore
+[[ "$(readlink "$tmp/waybar/theme.css")" == "themes/blanco.css" ]] || fail "restore debe recuperar la barra del Dragón Original"
+logged "wallust cs -q blanco" || fail "restore debe recuperar la paleta Blanco"
 
 echo "OK wallscreen-theme"

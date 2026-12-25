@@ -1,25 +1,25 @@
 {
   "special": {
-    "background": "#131417",
-    "foreground": "#EEF1F5",
-    "cursor": "#E8EEF8"
+    "background": "#211915",
+    "foreground": "#F1E6D5",
+    "cursor": "#E58D75"
   },
   "colors": {
-    "color0": "#131417",
-    "color1": "#CF6F6B",
-    "color2": "#6FB88F",
-    "color3": "#D6B26A",
-    "color4": "#7D9FD6",
-    "color5": "#AD90CC",
-    "color6": "#63B4C6",
-    "color7": "#EEF1F5",
-    "color8": "#555B66",
-    "color9": "#D88986",
-    "color10": "#89C5A3",
-    "color11": "#DDC085",
-    "color12": "#94B0DD",
-    "color13": "#BCA4D5",
-    "color14": "#7FC2D0",
-    "color15": "#F5F7F9"
+    "color0": "#211915",
+    "color1": "#DA7865",
+    "color2": "#8DB78C",
+    "color3": "#CEAA69",
+    "color4": "#879FBE",
+    "color5": "#BE94AA",
+    "color6": "#79B4AA",
+    "color7": "#F1E6D5",
+    "color8": "#817268",
+    "color9": "#EB9B85",
+    "color10": "#ABCCA1",
+    "color11": "#E4C58F",
+    "color12": "#A7BDDA",
+    "color13": "#D8ACC0",
+    "color14": "#9BCCBE",
+    "color15": "#FAF2E5"
   }
 }
