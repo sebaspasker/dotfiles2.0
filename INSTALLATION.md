@@ -241,7 +241,7 @@ sudo systemctl enable sddm
 | `ALT+Tab` | Vista general Hyprexpo |
 | `ALT+CTRL+1` | Perfil portátil: eDP y ahorro |
 | `ALT+CTRL+2` | Perfil escritorio: tres pantallas y equilibrado |
-| `ALT+CTRL+3` | Perfil juego: HDMI + eDP, rendimiento y VRR |
+| `ALT+CTRL+3` | Perfil juego: tres pantallas, VRR y fondos fijos |
 | `ALT+SHIFT+T` | blueman-manager |
 | `ALT+V` | Toggle float |
 | `ALT+1..0` | Workspace local del monitor |

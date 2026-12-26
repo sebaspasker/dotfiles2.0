@@ -1,0 +1,15 @@
+/* Papel washi, tinta y sello bermellón. */
+@import url("samurai.css");
+
+@define-color bg           #F4EEE2;
+@define-color panel        #E8DECD;
+@define-color cyber_panel  #F1E8D8;
+@define-color fg           #261C19;
+@define-color fg_dim       #514138;
+@define-color accent       #765642;
+@define-color urgent       #8A2E16;
+@define-color neon_cyan    #78382D;
+@define-color neon_magenta #89382B;
+@define-color neon_lime    #395846;
+@define-color seal         #8A3328;
+@define-color seal_fg      #FFF2DA;

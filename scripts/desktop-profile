@@ -50,7 +50,7 @@ case "$profile" in
     label='Escritorio · tres pantallas'
     ;;
   gaming)
-    label='Juego · HDMI + eDP · VRR · fondos de los robots'
+    label='Juego · tres pantallas · VRR · fondos fijos'
     ;;
   *)
     printf 'Uso: %s {portable|desktop|gaming|next}\n' "${0##*/}" >&2
@@ -61,9 +61,9 @@ esac
 # aplica así este mismo perfil. Los diseños de pantalla están en hypr/monitors.lua.
 printf '%s\n' "$profile" > "$profile_file"
 hyprctl eval "require('monitors').apply('$profile')" >/dev/null
-# Jugando, el fondo animado se para (libera GPU integrada) y cada pantalla muestra un robot estático,
-# con todo el escritorio coloreado desde esos wallpapers. Los demás perfiles recrean el mar animado
-# para la nueva disposición de pantallas y, si se sale de Juego, vuelven a su tema guardado.
+# Jugando, el fondo animado se para (libera GPU integrada) y cada pantalla muestra una imagen fija del
+# Dragón, con sus colores en todo el escritorio. Los demás perfiles recrean el fondo animado para la
+# nueva disposición de pantallas y, si se sale de Juego, vuelven a su tema guardado.
 if [ "$profile" = gaming ]; then
   systemctl --user stop wallscreen.service
   "$WALLSCREEN_THEME_BIN" gaming || true

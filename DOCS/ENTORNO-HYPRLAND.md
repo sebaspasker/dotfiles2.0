@@ -39,8 +39,8 @@ La configuración activa de Hyprland 0.57+ es **Lua**. `hyprland.conf` queda sol
 - omp: la plantilla `colors-omp` genera el tema propio `~/.omp/agent/themes/wallscreen.json` y el script pone `theme.dark` en `wallscreen`.
 - **Legacy = rollback.** `wallust/.config/wallust/legacy/` guarda los archivos tal cual estaban el 2026-11-28 (`manifest.tsv` dice dónde va cada uno), el bloque de tema de herdr (gruvbox) y el tema de omp (`dark-tundra`). `wallscreen-theme legacy` los restaura byte a byte. Waybar Legacy usa la paleta NETRUNNER original (`themes/legacy.css`).
 - Copias previas de lo editado: `~/.config/wallust/templates/colors-starship.pre-theme` y `wallust/wallust.toml.pre-theme`.
-- **Perfil Juego (`ALT+CTRL+3`)**: para el mar animado y pone un fondo estático por pantalla con hyprpaper (unidad transitoria `gaming-wallpaper`): `robot_IA_2K.png` en HDMI-A-1 y `robot2_IA_2K.png` en eDP-2. Todo el escritorio toma la paleta del robot (`wallust run`), Waybar usa `~/.config/waybar/theme-wallust.css` (plantilla `colors-waybar-theme`) y el teclado su acento. Al volver a Escritorio/Portátil, `wallscreen-theme restore` quita los fondos estáticos y reaplica el tema del mar guardado.
-- **Fondo Dragón** (en `wallscreen-tui`, Effect → Dragón): Waybar adopta el estilo samurái, en laca oscura con Noche y con reloj de papel claro en Original. El teclado y las apps usan Rojo Día con Noche y Blanco con Original. Al elegir otro fondo vuelve el tema del mar guardado; solo Blanco conserva el estilo samurái.
+- **Perfil Juego (`ALT+CTRL+3`)**: para el fondo animado y pone una imagen fija por pantalla con hyprpaper (unidad transitoria `gaming-wallpaper`): el Dragón echando fuego en HDMI-A-1, el Dragón vertical enroscado en la BenQ y el Oni y el Tengu en eDP-2. Usa la versión Noche u Original que esté guardada, con sus colores en Waybar, teclado y apps. Las imágenes se regeneran con `prototypes/dragon/still_pictures.sh` de `dynamic_wallscreen`. Al volver a Escritorio/Portátil, `wallscreen-theme restore` quita los fondos fijos y reaplica el tema guardado.
+- **Fondo Dragón** (en `wallscreen-tui`, Effect → Dragón): el sol a la derecha de Waybar alterna Noche y Original. La barra es de laca oscura con Noche y de papel enmarcado en negro con Original. El teclado y las apps usan Rojo Día con Noche y Blanco con Original. Al elegir otro fondo desaparece el sol y vuelve el tema del mar guardado.
 
 ## Pantallas y perfiles
 
@@ -60,14 +60,14 @@ El conector del BenQ puede aparecer como `DP-10` u otro `DP-*` después de reini
 |---|---|---|
 | `ALT+CTRL+1` | Portátil | Solo eDP, VRR desactivado |
 | `ALT+CTRL+2` | Escritorio | Tres pantallas, BenQ vertical |
-| `ALT+CTRL+3` | Juego | HDMI + eDP, VRR; BenQ desactivado; fondos estáticos de los robots |
+| `ALT+CTRL+3` | Juego | Tres pantallas como en Escritorio; VRR en HDMI y eDP; fondos fijos del Dragón |
 | `SUPER+SHIFT+CTRL+ESPACIO` | Siguiente | Portátil → Escritorio → Juego → Portátil |
 
 Los perfiles no cambian el perfil de plataforma (Quiet/Balanced/Performance, que también fija la potencia de la NVIDIA): eso se ajusta solo con `asusctl`, mediante `asus-profile`. `SUPER+SHIFT+ESPACIO` (o `ALT+SHIFT+º`, o clic en Waybar) pasa al siguiente, y `SUPER+SHIFT+1/2/3` fija Quiet/Balanced/Performance.
 
 En la izquierda de Waybar, dos iconos sin texto: perfil ASUS (hoja/balanza/cohete) y perfil de pantallas (portátil/monitor/mando); el nombre sale en el tooltip.
 
-Los tres diseños de pantalla viven en `hypr/monitors.lua`, la única fuente. `desktop-profile` escribe primero `$XDG_RUNTIME_DIR/desktop-profile` y luego aplica `hyprctl eval "require('monitors').apply('<perfil>')"`. `hyprland.lua` aplica `monitors.active()` (ese estado; sin él, Escritorio) en cada carga. Así, cualquier recarga (la automática cuando wallust reescribe `colors.lua` al cambiar de tema, o un `hyprctl reload`) mantiene el perfil. Antes, esa recarga volvía a encender el BenQ en Juego y las otras dos pantallas en Portátil. Test: `scripts/tests/hypr-monitors.test.sh`.
+Los tres diseños de pantalla viven en `hypr/monitors.lua`, la única fuente. `desktop-profile` escribe primero `$XDG_RUNTIME_DIR/desktop-profile` y luego aplica `hyprctl eval "require('monitors').apply('<perfil>')"`. `hyprland.lua` aplica `monitors.active()` (ese estado; sin él, Escritorio) en cada carga. Así, cualquier recarga (la automática cuando wallust reescribe `colors.lua` al cambiar de tema, o un `hyprctl reload`) mantiene el perfil. Antes, esa recarga volvía a encender las otras dos pantallas en Portátil. Test: `scripts/tests/hypr-monitors.test.sh`.
 
 Al pasar al perfil portátil, las ventanas de los espacios `11..30` se consolidan en `1..10`: `11` y `21` pasan a `1`, `12` y `22` a `2`, etc.
 
@@ -245,7 +245,7 @@ Archivos:
 
 `path = wallscreen` en `hyprlock.conf` muestra el mismo fondo que el escritorio: lee `effect`, `wave_theme` y `wave_pixel_size` de `~/.config/wallscreen/config.toml` al bloquear. El mar está portado de `pixel_waves.rs` a `SeaBackground.cpp`; si cambias los colores o la física en uno, cámbialos en el otro.
 
-Con el dragón, el bloqueo muestra una imagen fija: `lock_16x9.png`, `lock_16x10.png` o `lock_9x16.png`, junto al binario en `~/.local/share/hyprlock-wallscreen/`. Es siempre la versión Noche, porque la hora y el anillo son blancos. Las genera e instala `dynamic_wallscreen/prototypes/dragon/lock_pictures.sh`, con el dragón desplazado para no tapar la hora.
+Con el dragón, el bloqueo muestra el mismo dragón animado que el escritorio, con fuego y siguiendo al ratón, en la variante guardada al bloquear (Noche u Original). Lo dibuja una copia de `wallscreen` instalada junto al hyprlock local; si falta o falla, queda una imagen fija y el bloqueo funciona igual. La posición, la letra y los colores de la hora y del anillo en este modo están en `styleForDragon` (`Renderer.cpp` del parche), no en `hyprlock.conf`. Tras cambiar el dragón, ejecuta `dynamic_wallscreen/prototypes/dragon/lock_pictures.sh` para regenerar las imágenes e instalar la copia.
 
 ### Ahorro de la NVIDIA durante la suspensión (S0ix)
 

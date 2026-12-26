@@ -157,6 +157,7 @@ tooltip label {
 #custom-ai-launcher,
 #workspaces,
 #window,
+#custom-dragon-theme,
 #custom-vpn,
 #custom-claude,
 #idle_inhibitor,
@@ -185,6 +186,10 @@ tooltip label {
   /* hard 1px pixel drop shadow; hover/state rules add their glow on top */
   text-shadow: 1px 1px 0 alpha(@bg, 0.95);
   animation: hud-boot 600ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+#custom-dragon-theme {
+  color: @neon_cyan;
 }
 
 /* First cell of a cluster butts against the accent rail */
@@ -239,6 +244,7 @@ tooltip label {
 #custom-hyprlayout:hover,
 #custom-ai-launcher:hover,
 #window:hover,
+#custom-dragon-theme:hover,
 #custom-vpn:hover,
 #custom-claude:hover,
 #idle_inhibitor:hover,
@@ -268,6 +274,7 @@ tooltip label {
 #custom-hyprlayout:active,
 #custom-ai-launcher:active,
 #custom-vpn:active,
+#custom-dragon-theme:active,
 #custom-claude:active,
 #idle_inhibitor:active,
 #custom-hyprsunset:active,
@@ -623,6 +630,7 @@ window#waybar.eDP-2 .modules-right {
 window#waybar.eDP-2 #custom-hyprlayout,
 window#waybar.eDP-2 #custom-ai-launcher,
 window#waybar.eDP-2 #window,
+window#waybar.eDP-2 #custom-dragon-theme,
 window#waybar.eDP-2 #custom-vpn,
 window#waybar.eDP-2 #custom-claude,
 window#waybar.eDP-2 #idle_inhibitor,
@@ -686,6 +694,7 @@ window#waybar.DP-11 .modules-right {
 window#waybar.DP-10 #custom-hyprlayout,
 window#waybar.DP-10 #custom-ai-launcher,
 window#waybar.DP-10 #window,
+window#waybar.DP-10 #custom-dragon-theme,
 window#waybar.DP-10 #custom-vpn,
 window#waybar.DP-10 #custom-claude,
 window#waybar.DP-10 #idle_inhibitor,
@@ -706,6 +715,7 @@ window#waybar.DP-10 #tray,
 window#waybar.DP-11 #custom-hyprlayout,
 window#waybar.DP-11 #custom-ai-launcher,
 window#waybar.DP-11 #window,
+window#waybar.DP-11 #custom-dragon-theme,
 window#waybar.DP-11 #custom-vpn,
 window#waybar.DP-11 #custom-claude,
 window#waybar.DP-11 #idle_inhibitor,

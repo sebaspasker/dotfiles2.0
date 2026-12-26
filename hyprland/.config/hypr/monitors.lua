@@ -20,8 +20,8 @@ M.layouts = {
     },
     gaming = {
         { output = "HDMI-A-1", disabled = false, mode = "2560x1440@144", position = "0x0", scale = 1, vrr = 3 },
-        { output = "eDP-2", disabled = false, mode = "preferred", position = "2560x0", scale = 1.6, vrr = 3 },
-        { output = benq, disabled = true },
+        { output = benq, disabled = false, mode = "preferred", position = "2560x-480", scale = 1, transform = 3, vrr = 0 },
+        { output = "eDP-2", disabled = false, mode = "preferred", position = "3640x0", scale = 1.6, vrr = 3 },
     },
 }
 

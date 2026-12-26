@@ -93,7 +93,7 @@ grep -Fq 'systemctl --user stop wallscreen.service' "$TMP_DIR/calls"
 refute 'systemctl --user restart wallscreen.service'
 # fix-amd-outputs.sh lee este estado para no deshacer el perfil tras suspender.
 [ "$(cat "$TMP_DIR/desktop-profile")" = gaming ]
-# Juego: fondos estáticos de los robots y colores sacados de ellos.
+# Juego: imágenes fijas del Dragón y sus colores.
 grep -Fq 'wallscreen-theme gaming' "$TMP_DIR/calls"
 # El módulo de Waybar con el perfil se refresca al momento.
 grep -Fq 'pkill -RTMIN+12 -x waybar' "$TMP_DIR/calls"

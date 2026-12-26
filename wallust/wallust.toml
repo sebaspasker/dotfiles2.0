@@ -42,8 +42,6 @@ fish = { template = 'colors-fish', target = '~/.config/fish/conf.d/wallust-color
 # config.toml; omp lee el tema propio "wallscreen".
 herdr = { template = 'colors-herdr', target = '~/.config/herdr/wallscreen-theme.toml' }
 omp = { template = 'colors-omp', target = '~/.omp/agent/themes/wallscreen.json' }
-# Perfil Juego: paleta de Waybar sacada del wallpaper (wallscreen-theme gaming enlaza theme.css aquí).
-waybar_theme = { template = 'colors-waybar-theme', target = '~/.config/waybar/theme-wallust.css' }
 
 [hooks]
 # Run commands when wallust is invoked. Useful to avoid scripting.

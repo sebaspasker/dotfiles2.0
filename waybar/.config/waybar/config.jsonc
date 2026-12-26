@@ -21,6 +21,7 @@
       "clock"
     ],
     "modules-right": [
+      "custom/dragon-theme",
       "custom/vpn",
       "custom/claude",
       "idle_inhibitor",
@@ -30,6 +31,13 @@
       "battery",
       "tray"
     ],
+    "custom/dragon-theme": {
+      "exec": "~/.config/scripts/wallscreen-theme dragon-status",
+      "on-click": "~/.config/scripts/wallscreen-theme dragon-toggle",
+      "return-type": "json",
+      "interval": 2,
+      "hide-empty-text": true
+    },
     "custom/claude": {
       "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
       "return-type": "json",
@@ -108,7 +116,7 @@
     },
     "clock": {
       "locale": "es_ES.UTF-8",
-      "format": "󰃰  {:%d/%m   %H:%M}",
+      "format": "\udb80\udcf0\u00a0{:%d/%m\u2002·\u2002\uf43a\u00a0%H:%M}",
       "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
     },
     "group/media": {
@@ -282,6 +290,7 @@
       "custom/claude",
       "idle_inhibitor",
       "custom/hyprsunset",
+      "custom/dragon-theme",
       "network",
       "pulseaudio",
       "battery",
@@ -294,6 +303,13 @@
       "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
       "return-type": "json",
       "interval": 10,
+    "custom/dragon-theme": {
+      "exec": "~/.config/scripts/wallscreen-theme dragon-status",
+      "on-click": "~/.config/scripts/wallscreen-theme dragon-toggle",
+      "return-type": "json",
+      "interval": 2,
+      "hide-empty-text": true
+    },
       "signal": 9,
       "tooltip": true,
       "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
@@ -368,7 +384,7 @@
     },
     "clock": {
       "locale": "es_ES.UTF-8",
-      "format": "󰃰  {:%d/%m   %H:%M}",
+      "format": "\udb80\udcf0\u00a0{:%d/%m\u2002·\u2002\uf43a\u00a0%H:%M}",
       "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
     },
     "group/media": {
@@ -546,6 +562,7 @@
       "pulseaudio",
       "battery",
       "temperature",
+      "custom/dragon-theme",
       "cpu",
       "memory",
       "tray"
@@ -558,6 +575,13 @@
       "tooltip": true,
       "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
       "exec-if": "test -f ~/.claude/.credentials.json || test -f ~/.codex/auth.json"
+    "custom/dragon-theme": {
+      "exec": "~/.config/scripts/wallscreen-theme dragon-status",
+      "on-click": "~/.config/scripts/wallscreen-theme dragon-toggle",
+      "return-type": "json",
+      "interval": 2,
+      "hide-empty-text": true
+    },
     },
     "custom/hyprsunset": {
       "exec": "bash ~/.config/waybar/scripts/hyprsunset.sh",
@@ -628,7 +652,7 @@
     },
     "clock": {
       "locale": "es_ES.UTF-8",
-      "format": "󰃰  {:%H:%M}",
+      "format": "\uf43a\u00a0{:%H:%M}",
       "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
     },
     "group/media": {
@@ -809,6 +833,7 @@
     "custom/claude": {
       "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
       "return-type": "json",
+      "custom/dragon-theme",
       "interval": 10,
       "signal": 9,
       "tooltip": true,
@@ -818,6 +843,13 @@
     "idle_inhibitor": {
       "format": "{icon}",
       "format-icons": {
+    "custom/dragon-theme": {
+      "exec": "~/.config/scripts/wallscreen-theme dragon-status",
+      "on-click": "~/.config/scripts/wallscreen-theme dragon-toggle",
+      "return-type": "json",
+      "interval": 2,
+      "hide-empty-text": true
+    },
         "activated": "",
         "deactivated": ""
       },
@@ -875,7 +907,7 @@
     },
     "clock": {
       "locale": "es_ES.UTF-8",
-      "format": "󰃰  {:%H:%M}",
+      "format": "\uf43a\u00a0{:%H:%M}",
       "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
     },
     "group/media": {
@@ -1060,6 +1092,7 @@
       "exec": "python3 ~/.config/waybar/scripts/claude-usage.py",
       "return-type": "json",
       "interval": 10,
+      "custom/dragon-theme",
       "signal": 9,
       "tooltip": true,
       "on-click": "python3 ~/.config/waybar/scripts/claude-usage.py --force >/dev/null 2>&1; pidof waybar | xargs -r /usr/bin/kill -s RTMIN+9",
@@ -1072,6 +1105,13 @@
       "signal": 10,
       "tooltip": true,
       "on-click": "bash ~/.config/waybar/scripts/hyprsunset.sh toggle",
+    "custom/dragon-theme": {
+      "exec": "~/.config/scripts/wallscreen-theme dragon-status",
+      "on-click": "~/.config/scripts/wallscreen-theme dragon-toggle",
+      "return-type": "json",
+      "interval": 2,
+      "hide-empty-text": true
+    },
       "exec-if": "command -v hyprsunset >/dev/null 2>&1"
     },
     "idle_inhibitor": {
@@ -1134,7 +1174,7 @@
     },
     "clock": {
       "locale": "es_ES.UTF-8",
-      "format": "󰃰  {:%H:%M}",
+      "format": "\uf43a\u00a0{:%H:%M}",
       "tooltip-format": "<big>{:%d/%m/%Y}</big>\n<tt>{calendar}</tt>"
     },
     "custom/vpn": {

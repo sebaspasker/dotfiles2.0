@@ -1,17 +1,2 @@
-/* Blanco — laca, papel washi y sello bermellón.
-   Solo se carga con theme.css apuntando a Blanco. */
-@import url("themes/samurai.css");
-
-@define-color bg           #191411;
-@define-color panel        #33271F;
-@define-color cyber_panel  #231B17;
-@define-color fg           #F3E9DB;
-@define-color fg_dim       #C8B9A6;
-@define-color accent       #D2AE79;
-@define-color urgent       #FFAA69;
-@define-color neon_cyan    #D2AE79;
-@define-color neon_magenta #E08268;
-@define-color neon_lime    #AFC293;
-@define-color seal         #902F27;
-@define-color clock_bg     #E8DCC8;
-@define-color clock_fg     @seal;
+/* Blanco — papel washi, tinta y sello bermellón. */
+@import url("themes/layout/papel.css");

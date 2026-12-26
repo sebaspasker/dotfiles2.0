@@ -1,5 +1,5 @@
 /* Dragón Noche — laca negra, bermellón y latón envejecido. */
-@import url("themes/samurai.css");
+@import url("themes/layout/samurai.css");
 
 @define-color bg           #110E0E;
 @define-color panel        #2B2020;
@@ -12,5 +12,4 @@
 @define-color neon_magenta #D17460;
 @define-color neon_lime    #AFC293;
 @define-color seal         #8A2925;
-@define-color clock_bg     #3C201D;
-@define-color clock_fg     #F3E0BD;
+@define-color seal_fg      #FFF2DA;

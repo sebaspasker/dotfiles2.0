@@ -21,9 +21,9 @@ check(p["eDP-2"].disabled == false and p["eDP-2"].position == "0x0", "portátil:
 check(p["HDMI-A-1"].disabled == true and p[benq].disabled == true, "portátil: HDMI y BenQ apagados")
 
 local g = apply("gaming")
-check(g[benq].disabled == true, "juego: BenQ apagado")
+check(g[benq].disabled == false and g[benq].transform == 3 and g[benq].position == "2560x-480", "juego: BenQ vertical encendido")
 check(g["HDMI-A-1"].disabled == false and g["HDMI-A-1"].vrr == 3, "juego: HDMI encendido con VRR")
-check(g["eDP-2"].disabled == false and g["eDP-2"].position == "2560x0", "juego: eDP a la derecha del HDMI")
+check(g["eDP-2"].disabled == false and g["eDP-2"].position == "3640x0" and g["eDP-2"].vrr == 3, "juego: eDP a la derecha del BenQ con VRR")
 
 local d = apply("desktop")
 for _, output in ipairs({ "HDMI-A-1", benq, "eDP-2" }) do

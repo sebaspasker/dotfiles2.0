@@ -3,8 +3,9 @@
 # terminal (foot), notificaciones (dunst), vim, fish, starship, herdr y omp.
 #   wallscreen-theme <tema>  lo llama wallscreen-tui tras cambiar el tema del fondo.
 #   wallscreen-theme next    (Alt+Shift+-) pasa al siguiente tema del mar.
+#   wallscreen-theme dragon-toggle alterna Noche y Original desde el sol de Waybar.
 #   wallscreen-theme legacy  vuelve a los colores de antes de los temas (también sirve de rollback).
-#   wallscreen-theme gaming  perfil Juego: fondos estáticos (robots) y colores sacados de ellos.
+#   wallscreen-theme gaming  perfil Juego: imágenes fijas del Dragón (Noche u Original) y sus colores.
 #   wallscreen-theme restore al salir de Juego: quita los fondos estáticos y reaplica el tema guardado.
 #   wallscreen-theme keyboard al arrancar Hyprland: enciende el teclado con el color del tema guardado.
 set -euo pipefail
@@ -24,8 +25,8 @@ LEGACY_DIR="${LEGACY_DIR:-$HOME/.config/wallust/legacy}"
 SYSTEMD_RUN_BIN="${SYSTEMD_RUN_BIN:-systemd-run}"
 SYSTEMCTL_BIN="${SYSTEMCTL_BIN:-systemctl}"
 WALLSCREEN_CONFIG="${WALLSCREEN_CONFIG:-$HOME/.config/wallscreen/config.toml}"
-GAMING_WALLPAPER_HDMI="${GAMING_WALLPAPER_HDMI:-$HOME/Imagenes/Wallpapers/robot_IA_2K.png}"
-GAMING_WALLPAPER_EDP="${GAMING_WALLPAPER_EDP:-$HOME/Imagenes/Wallpapers/robot2_IA_2K.png}"
+# Imágenes fijas de wallscreen (prototypes/dragon/still_pictures.sh).
+GAMING_PICTURES="${GAMING_PICTURES:-$HOME/Proyectos/dynamic_wallscreen/crates/wallscreen/assets/dragon}"
 RUNTIME_DIR="${XDG_RUNTIME_DIR:-/tmp}"
 GAMING_UNIT=gaming-wallpaper
 
@@ -33,13 +34,13 @@ GAMING_UNIT=gaming-wallpaper
 # `next` (Alt+Shift+-) solo recorre los del mar; Legacy y Dragón Noche tienen su propia barra.
 # Legacy usa el fondo Azul Noche, como estaba el día de la instantánea.
 # Teclado: paleta de `kbd-light cycle` (no hay marrón: verde).
-THEMES=(azul_noche azul_dia marron_dia rojo_dia blanco legacy dragon_noche)
+THEMES=(azul_noche azul_dia marron_dia rojo_dia blanco legacy dragon_noche dragon_blanco)
 SEA_THEMES=5
 WAVE=(0 1 2 3 4 0)
-KEYBOARD=(0000cc 33bbff 00ff00 ff0000 ffffff 0000cc ff0000)
+KEYBOARD=(0000cc 33bbff 00ff00 ff0000 ffffff 0000cc ff0000 ffffff)
 
 usage() {
-    echo "Uso: wallscreen-theme <azul_noche|azul_dia|marron_dia|rojo_dia|blanco|legacy|dragon_noche|next|gaming|restore|keyboard>" >&2
+    echo "Uso: wallscreen-theme <azul_noche|azul_dia|marron_dia|rojo_dia|blanco|legacy|dragon_noche|dragon_blanco|dragon-status|dragon-toggle|next|gaming|restore|keyboard>" >&2
     exit 2
 }
 
@@ -83,7 +84,7 @@ restore_legacy_files() {
     done < "$LEGACY_DIR/manifest.tsv"
 }
 
-# Apps cuyos colores ya ha renderizado wallust (desde un tema del mar o desde una imagen).
+# Apps cuyos colores ya ha renderizado wallust.
 apply_generated_apps() {
     splice_herdr_theme "$HERDR_SNIPPET"
     "$OMP_BIN" config set theme.dark wallscreen >/dev/null 2>&1 || echo "Aviso: no se pudo cambiar el tema de omp." >&2
@@ -110,42 +111,38 @@ stop_static_wallpaper() {
     "$SYSTEMCTL_BIN" --user stop "$GAMING_UNIT.service" >/dev/null 2>&1 || true
 }
 
-# Perfil Juego: wallscreen ya está parado (desktop-profile). Un robot por pantalla con hyprpaper
-# (unidad transitoria, se para limpia) y toda la paleta sacada del wallpaper principal con wallust.
+# Perfil Juego: wallscreen ya está parado (desktop-profile). Una imagen fija por pantalla con hyprpaper
+# (unidad transitoria, se para limpia) y los colores de esa versión del Dragón.
 apply_gaming() {
-    local conf="$RUNTIME_DIR/hyprpaper-gaming.conf" accent
+    local conf="$RUNTIME_DIR/hyprpaper-gaming.conf" variant=night theme=dragon_noche screen output
+    if is_original; then variant=paper theme=dragon_blanco; fi
     stop_static_wallpaper
-    cat > "$conf" <<EOF
+    echo 'splash = false' > "$conf" # sin la frase de hyprpaper abajo
+    # La BenQ va por descripción: su conector DP-* cambia de nombre.
+    for screen in "main HDMI-A-1" "portrait desc:BNQ BenQ GL2580 73K03865SL0" "laptop eDP-2"; do
+        output="${screen#* }"
+        cat <<EOF
 wallpaper {
-  monitor = HDMI-A-1
-  path = $GAMING_WALLPAPER_HDMI
-  fit_mode = cover
-}
-
-wallpaper {
-  monitor = eDP-2
-  path = $GAMING_WALLPAPER_EDP
+  monitor = $output
+  path = $GAMING_PICTURES/still_${variant}_${screen%% *}.png
   fit_mode = cover
 }
 EOF
+    done >> "$conf"
     "$SYSTEMD_RUN_BIN" --user --unit="$GAMING_UNIT" --collect hyprpaper -c "$conf" >/dev/null 2>&1 \
         || echo "Aviso: no se pudo lanzar hyprpaper." >&2
-    "$WALLUST_BIN" run -q "$GAMING_WALLPAPER_HDMI" || echo "Aviso: wallust no pudo leer el wallpaper." >&2
-    # Waybar: paleta generada por la plantilla colors-waybar-theme.
-    ln -sfn theme-wallust.css "$WAYBAR_DIR/theme.css"
-    "$PKILL_BIN" -SIGUSR2 -x waybar || true
-    accent="$(sed -nE 's/^@define-color neon_cyan +#([0-9A-Fa-f]{6});.*/\1/p' "$WAYBAR_DIR/theme-wallust.css" 2>/dev/null | head -1)"
-    "$KBD_LIGHT_BIN" color "$(tr '[:upper:]' '[:lower:]' <<< "${accent:-ffffff}")" >/dev/null \
-        || echo "Aviso: no se pudo cambiar el color del teclado." >&2
-    apply_generated_apps
+    apply_theme "$(theme_index "$theme")"
 }
+
+is_dragon() { grep -qE '^effect *= *"dragon"' "$WALLSCREEN_CONFIG" 2>/dev/null; }
+is_original() { grep -qE '^dragon_original *= *true' "$WALLSCREEN_CONFIG" 2>/dev/null; }
 
 # Tema del fondo guardado: con el dragón, laca oscura (noche) o blanco (original);
 # si no, el del mar (con los alias antiguos dark/light).
 saved_theme() {
     local key
-    if grep -qE '^effect *= *"dragon"' "$WALLSCREEN_CONFIG" 2>/dev/null; then
-        if grep -qE '^dragon_original *= *true' "$WALLSCREEN_CONFIG"; then key=blanco; else key=dragon_noche; fi
+    if is_dragon; then
+        if is_original; then key=dragon_blanco; else key=dragon_noche; fi
         theme_index "$key"
         return
     fi
@@ -162,13 +159,13 @@ apply_theme() {
     fi
     # style.css importa theme.css; el enlace relativo sobrevive a mover el directorio.
     ln -sfn "themes/$theme.css" "$WAYBAR_DIR/theme.css"
-    "$PKILL_BIN" -SIGUSR2 -x waybar || true # recarga el estilo si Waybar está en marcha
     "$KBD_LIGHT_BIN" color "${KEYBOARD[$index]}" >/dev/null || echo "Aviso: no se pudo cambiar el color del teclado." >&2
-    if [[ "$theme" == dragon_noche ]]; then
-        apply_apps rojo_dia # Solo cambia la barra; el resto conserva la paleta roja.
-    else
-        apply_apps "$theme"
-    fi
+    case "$theme" in
+        dragon_noche) apply_apps rojo_dia ;;
+        dragon_blanco) apply_apps blanco ;;
+        *) apply_apps "$theme" ;;
+    esac
+    "$PKILL_BIN" -SIGUSR2 -x waybar || true # al final: la recarga puede cerrar el módulo que lanzó el comando
 }
 
 [[ $# -eq 1 ]] || usage
@@ -176,12 +173,27 @@ case "$1" in
     gaming) apply_gaming; exit 0 ;;
     restore) stop_static_wallpaper; apply_theme "$(saved_theme)"; exit 0 ;;
     keyboard) "$KBD_LIGHT_BIN" color "${KEYBOARD[$(saved_theme)]}"; exit 0 ;;
+    dragon-status|dragon-toggle)
+        [[ ! -f "$RUNTIME_DIR/desktop-profile" || $(<"$RUNTIME_DIR/desktop-profile") != gaming ]] || exit 0
+        is_dragon || exit 0
+        if is_original; then key=dragon_noche value=0 label=Noche; else key=dragon_blanco value=1 label=Original; fi
+        if [[ "$1" == dragon-status ]]; then
+            printf '{"text":"\\udb81\\udda8","tooltip":"Cambiar a Dragón %s"}\n' "$label"
+            exit 0
+        fi
+        if ! printf '{"param":"dragon_original","value":%d}\n' "$value" \
+            | "$SOCAT_BIN" -u - "UNIX-CONNECT:$WALLSCREEN_SOCKET"; then
+            echo "Aviso: wallscreen no responde; el dragón no cambia." >&2
+            exit 1
+        fi
+        apply_theme "$(theme_index "$key")"
+        exit 0 ;;
 esac
 if [[ "$1" == next ]]; then
     current="$(current_theme)"
-    [[ "$current" != dragon_noche ]] || current=rojo_dia
+    case "$current" in dragon_noche) current=rojo_dia ;; dragon_blanco) current=blanco ;; esac
     previous="$(theme_index "$current" || echo -1)"
-    # Desde Legacy, Juego o sin tema se entra al primero del mar.
+    # Desde Legacy o sin tema se entra al primero del mar.
     if (( previous < 0 || previous >= SEA_THEMES )); then index=0; else index=$(( (previous + 1) % SEA_THEMES )); fi
     # El fondo aplica y guarda el tema; si no está en marcha, se cambia igual el resto.
     printf '{"param":"wave_theme","value":%d}\n' "${WAVE[$index]}" \
